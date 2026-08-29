@@ -1,0 +1,128 @@
+/* 리셋, 색상/spacing/typography 변수, 기본 타이포그래피.
+   색상·radius·spacing 값은 항상 이 파일의 CSS 변수를 참조한다 (하드코딩 금지). */
+
+:root {
+  /* 색상 팔레트 — 아주 옅은 웜그레이 배경 + 오렌지 포인트 컬러 (CXIO와 구분되는 정체성) */
+  --color-bg: #FAFAF9;
+  --color-surface: #FFFFFF;
+  --color-border: #E7E5E2;
+  --color-text-primary: #1A1A1A;
+  --color-text-secondary: #757168;
+
+  /* 브랜드 포인트 컬러 — CTA·강조 요소에만 집중적으로 사용 (배경/카드 전체에는 쓰지 않음) */
+  --color-primary: #FF6B1A;
+  --color-primary-soft: #FFEDE0;
+  --color-primary-dark: #E55A0F;
+
+  --color-success: #1E9E5A;
+  --color-success-soft: #E4F5EA;
+  --color-danger: #E5484D;
+  --color-danger-soft: #FCE9E9;
+  --color-warning: #E08A2E;
+  --color-warning-soft: #FCEFDD;
+
+  --color-dark-surface: #23262F;
+  --color-dark-text: #FFFFFF;
+  --color-dark-text-secondary: #B4B7C2;
+
+  --color-overlay: rgba(0, 0, 0, 0.45);
+
+  /* radius / shadow */
+  --radius-card: 14px;
+  --radius-button: 12px;
+  --radius-pill: 999px;
+  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.05);
+
+  /* spacing 스케일 */
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 32px;
+
+  /* 레이아웃 치수 */
+  --content-max-width: 480px; /* 모달 시트 폭 */
+  --sidebar-width: 220px;
+  --main-max-width: 1200px;
+  --top-bar-height: 56px;
+
+  /* 폰트 크기 */
+  --font-size-xs: 12px;
+  --font-size-sm: 13px;
+  --font-size-md: 15px;
+  --font-size-lg: 17px;
+  --font-size-xl: 20px;
+  --font-size-metric: 24px;
+
+  --font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-text-primary);
+  font-family: var(--font-family);
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4, p {
+  margin: 0;
+}
+
+ul, ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+  background: none;
+  border: none;
+  padding: 0;
+}
+
+button:disabled {
+  cursor: default;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+img, svg {
+  display: block;
+  max-width: 100%;
+}
+
+.icon {
+  width: 1em;
+  height: 1em;
+}
+
+/* display:flex 등을 지정한 컴포넌트 클래스가 UA의 [hidden]{display:none}을 덮어쓰지 않도록 강제한다.
+   (이전 버전에서 이 규칙이 없어 [hidden] 요소가 그대로 노출되는 버그가 실제로 발생했다.) */
+[hidden] {
+  display: none !important;
+}

@@ -1,0 +1,280 @@
+/* 전체 레이아웃 — 좌측 고정 사이드바 + 우측 메인 콘텐츠(max-width 1200px), 대시보드/목록/상세 그리드.
+   기본(별도 media query 없는) 스타일은 데스크톱 기준이며, 좁은 화면에서는 각 max-width 쿼리로
+   세로 스택 / 사이드바→상단바 전환을 적용한다 (데스크톱 우선, 모바일 접근은 계속 허용). */
+
+.app-shell {
+  min-height: 100vh;
+  background: var(--color-bg);
+}
+
+/* 사이드바 — 스크롤과 무관하게 항상 고정 */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: var(--sidebar-width);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+  padding: var(--space-lg) var(--space-md);
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-border);
+  overflow-y: auto;
+  z-index: 20;
+}
+
+.sidebar__brand {
+  padding: 0 var(--space-xs);
+}
+
+.sidebar__brand-name {
+  font-size: var(--font-size-xl);
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+.sidebar__nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.sidebar__trust {
+  margin-top: auto;
+  padding-top: var(--space-md);
+  border-top: 1px solid var(--color-border);
+}
+
+/* 사이드바 폭만큼 메인 영역을 밀어준다 */
+.app-main {
+  margin-left: var(--sidebar-width);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* 상단바: 뒤로가기 + 타이틀 (좌측 정렬, 메인 영역과 같은 폭으로 중앙 정렬) */
+.top-bar {
+  width: 100%;
+  max-width: var(--main-max-width);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  padding: var(--space-lg) var(--space-lg) 0;
+}
+
+.top-bar__back {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--color-text-primary);
+}
+
+.top-bar__back:hover {
+  background: var(--color-bg);
+}
+
+.top-bar__title {
+  font-size: var(--font-size-xl);
+  font-weight: 800;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 본문 영역 */
+.view-root {
+  flex: 1;
+  width: 100%;
+  max-width: var(--main-max-width);
+  margin: 0 auto;
+  padding: var(--space-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
+}
+
+.section-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* 대시보드 1행 — Cash Health Score(좁게, 좌) + 핵심 지표 그리드(우) */
+.dashboard-top {
+  display: grid;
+  grid-template-columns: minmax(240px, 300px) 1fr;
+  gap: var(--space-md);
+  align-items: stretch;
+}
+
+/* auto-fill/minmax: 카드 개수가 열 수로 나누어떨어지지 않아도(5개 등) 각 카드가
+   동일한 폭을 유지하고, 남는 셀은 그냥 비워둔다 (마지막 줄 카드가 늘어나지 않음). */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: var(--space-sm);
+}
+
+.metrics-grid > .metric-card {
+  min-width: 0;
+}
+
+/* 대시보드 2행 — Today Focus(좌) + 입금 일정(우) 2컬럼 */
+.dashboard-bottom {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-md);
+  align-items: start;
+}
+
+/* 프로젝트 목록 — 카드 그리드 (한 행에 2~3개) */
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-sm);
+}
+
+/* 프로젝트 상세: 개요 탭 좌(폼)-우(상태 카드) 2컬럼, 넓은 화면에서는 간격을 넉넉하게 */
+.overview-grid {
+  display: grid;
+  grid-template-columns: 3fr 2fr;
+  gap: var(--space-xl);
+  align-items: start;
+}
+
+/* 모달 오버레이 */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--color-overlay);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  z-index: 100;
+  padding: 0;
+}
+
+.modal-sheet {
+  width: 100%;
+  max-width: var(--content-max-width);
+  max-height: 88vh;
+  overflow-y: auto;
+  background: var(--color-surface);
+  border-radius: var(--radius-card) var(--radius-card) 0 0;
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+@media (min-width: 640px) {
+  .modal-overlay {
+    align-items: center;
+  }
+
+  .modal-sheet {
+    border-radius: var(--radius-card);
+    margin-bottom: 0;
+  }
+}
+
+/* ── 태블릿: 대시보드/상세 2컬럼 그리드를 스택으로, 프로젝트 카드 2개씩 ── */
+@media (max-width: 900px) {
+  .dashboard-top {
+    grid-template-columns: 1fr;
+  }
+
+  .metrics-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .dashboard-bottom {
+    grid-template-columns: 1fr;
+  }
+
+  .project-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ── 모바일: 사이드바를 상단 고정 바로 전환, 나머지 그리드는 1열로 스택 ── */
+@media (max-width: 720px) {
+  .sidebar {
+    position: sticky;
+    top: 0;
+    left: auto;
+    bottom: auto;
+    width: 100%;
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    gap: var(--space-md);
+    padding: var(--space-sm) var(--space-md);
+    border-right: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .sidebar__brand {
+    padding: 0;
+  }
+
+  .sidebar__brand-name {
+    font-size: var(--font-size-md);
+  }
+
+  .sidebar__nav {
+    flex: 1;
+    flex-direction: row;
+    justify-content: space-around;
+  }
+
+  .sidebar__nav-item {
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px var(--space-2xs);
+    font-size: var(--font-size-xs);
+    text-align: center;
+  }
+
+  /* components.css의 .trust-note{display:flex}와 동일 specificity라 로드 순서상 밀리므로,
+     .sidebar 하위로 한정해 더 구체적인 선택자로 확실히 이기도록 한다. */
+  .sidebar .trust-note {
+    display: none;
+  }
+
+  .app-main {
+    margin-left: 0;
+  }
+
+  .top-bar,
+  .view-root {
+    padding-left: var(--space-md);
+    padding-right: var(--space-md);
+  }
+
+  .overview-grid {
+    grid-template-columns: 1fr;
+    gap: var(--space-md);
+  }
+
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .project-grid {
+    grid-template-columns: 1fr;
+  }
+}
