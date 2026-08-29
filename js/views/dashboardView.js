@@ -5,10 +5,12 @@ import { getState } from '../state/store.js';
 import { getDashboardMetrics, getTodayFocusItems, getHealthStatus, HEALTH_STATUS_LABEL } from '../services/dashboardService.js';
 import { groupPaymentsByTimeframe } from '../services/scheduleService.js';
 import { renderTodayFocusCard } from './todayFocusView.js';
+import { openReminderMessageModal } from './reminderMessageView.js';
 import { PAYMENT_STATUS } from '../models/payment.js';
 import { formatCurrency, formatPercent } from '../utils/currency.js';
 import { formatDateForDisplay } from '../utils/date.js';
 import { escapeHtml } from '../utils/sanitize.js';
+import { icons } from '../utils/icons.js';
 
 const HEALTH_TONE = { healthy: 'success', caution: 'warning', risk: 'danger' };
 
@@ -44,6 +46,20 @@ export function renderDashboardView(container) {
       </section>
     </div>
   `;
+
+  bindReminderButtons(container, groups.overdue.items);
+}
+
+// "메시지 만들기" 버튼은 연체(overdue) 그룹 항목에만 렌더링되므로, 그 목록에서만 찾으면 된다.
+function bindReminderButtons(container, overduePayments) {
+  container.querySelectorAll('[data-reminder-id]').forEach((btn) => {
+    btn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const payment = overduePayments.find((p) => p.id === btn.getAttribute('data-reminder-id'));
+      if (!payment) return;
+      openReminderMessageModal({ payment, projectName: payment.projectName, customerName: payment.customerName });
+    });
+  });
 }
 
 function renderHealthCard(metrics) {
@@ -132,15 +148,19 @@ function renderScheduleRow(payment) {
     : `<span class="badge badge--neutral">${formatDateForDisplay(payment.dueDate)}</span>`;
 
   return `
-    <div class="list-item">
+    <div class="list-item schedule-row">
       ${isOverdue ? '<span class="schedule-row__dot" aria-hidden="true"></span>' : ''}
       <span class="list-item__body">
         <span class="list-item__title">${escapeHtml(payment.customerName)}</span>
         <span class="list-item__sub">${escapeHtml(payment.projectName)} · ${escapeHtml(payment.name)}</span>
       </span>
-      <span class="list-item__value">
+      <span class="schedule-row__meta">
         <span class="list-item__amount">${formatCurrency(payment.amount)}</span>
         ${tag}
       </span>
+      ${isOverdue ? `
+        <span class="schedule-row__actions">
+          <button type="button" class="btn-reminder" data-reminder-id="${payment.id}">${icons.message()} 메시지 만들기</button>
+        </span>` : ''}
     </div>`;
 }

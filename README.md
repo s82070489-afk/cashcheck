@@ -52,11 +52,13 @@ cashcheck/
     services/
       dashboardService.js            # 대시보드 지표, Cash Health Score(+하위지표), Today Focus
       scheduleService.js              # 입금 일정 연체/이번주/다음주 그룹 + 합계금액 계산
+      reminderMessageService.js        # 독촉 메시지 톤별 문자열 템플릿 조합 (AI/서버 호출 없음)
     views/
       dashboardView.js, projectListView.js, projectDetailView.js,
-      paymentFormView.js, todayFocusView.js, settingsView.js
+      paymentFormView.js, todayFocusView.js, settingsView.js,
+      reminderMessageView.js           # 독촉 메시지 미리보기/톤 전환/복사 모달
     utils/
-      date.js, currency.js, sanitize.js, id.js, icons.js
+      date.js, currency.js, sanitize.js, id.js, icons.js, toast.js
 ```
 
 ## 기능 범위 (MVP)
@@ -72,6 +74,10 @@ cashcheck/
    - Today Focus: 다크 카드로 다른 카드와 시각적 대비, 연체(빨강)·종료임박(주황) 항목을 심각도순 최대 5개
    - 입금 일정: 연체/이번 주/다음 주 그룹 헤더(건수+합계금액) + 개별 항목(연체는 빨간 점 표시)
 4. 데이터 내보내기/불러오기: JSON 파일 다운로드/업로드 (서버 전송 없음)
+5. 입금 독촉 메시지 자동 생성: 연체 항목(대시보드 입금 일정 · 프로젝트 상세 결제 탭)의 "메시지 만들기" 버튼으로 고객명/금액/연체일수를 채운 문구를 미리보기
+   - 연체일수 구간별 3가지 톤(1~7일 정중한 리마인드 / 8~20일 기본 독촉 / 21일 이상 최종 요청) 자동 선택, 언제든 다른 톤으로 전환 가능
+   - 생성형 AI·서버 호출 없이 문자열 템플릿 조합으로만 동작 (`js/services/reminderMessageService.js`)
+   - "복사하기"로 클립보드 복사 후 카톡/메일 등에 그대로 붙여넣기 (앱에서 직접 발송하지 않음)
 
 ## 디자인
 

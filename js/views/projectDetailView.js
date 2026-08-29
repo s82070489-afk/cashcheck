@@ -6,6 +6,7 @@ import { getState, updateProject, deleteProject, updatePayment } from '../state/
 import { validateProject, PROJECT_STATUS_ORDER, PROJECT_STATUS_LABEL } from '../models/project.js';
 import { getPaymentStatus, getOverdueDays, PAYMENT_STATUS } from '../models/payment.js';
 import { openPaymentForm } from './paymentFormView.js';
+import { openReminderMessageModal } from './reminderMessageView.js';
 import { formatCurrency } from '../utils/currency.js';
 import { formatDateForDisplay, getTodayDateString, diffInDays } from '../utils/date.js';
 import { escapeHtml } from '../utils/sanitize.js';
@@ -64,7 +65,7 @@ export function renderProjectDetailView(container, { projectId, subTab, navigate
   });
 
   if (activeTab === 'payments') {
-    renderPaymentsTab(project);
+    renderPaymentsTab(project, customer);
   } else {
     renderOverviewTab(project, customer, state);
   }
@@ -170,7 +171,7 @@ function renderDaysLeftText(endDate) {
 
 // ── 결제 탭 ──────────────────────────────────────────────
 
-function renderPaymentsTab(project) {
+function renderPaymentsTab(project, customer) {
   const area = document.getElementById('detailTabContent');
   const payments = getState().payments.filter((p) => p.projectId === project.id);
 
@@ -182,14 +183,14 @@ function renderPaymentsTab(project) {
     <div id="paymentListArea" class="card list-card"></div>
   `;
 
-  renderPaymentList(payments);
+  renderPaymentList(payments, project, customer);
 
   document.getElementById('addPaymentBtn').addEventListener('click', () => {
     openPaymentForm({ projectId: project.id });
   });
 }
 
-function renderPaymentList(payments) {
+function renderPaymentList(payments, project, customer) {
   const area = document.getElementById('paymentListArea');
   const today = getTodayDateString();
 
@@ -204,6 +205,7 @@ function renderPaymentList(payments) {
   area.querySelectorAll('.payment-row').forEach((row) => {
     row.addEventListener('click', (event) => {
       if (event.target.closest('[data-toggle-paid]')) return;
+      if (event.target.closest('[data-reminder-id]')) return;
       const paymentId = row.getAttribute('data-edit-payment');
       const payment = sorted.find((p) => p.id === paymentId);
       openPaymentForm({ projectId: payment.projectId, payment });
@@ -221,12 +223,26 @@ function renderPaymentList(payments) {
       }
     });
   });
+
+  area.querySelectorAll('[data-reminder-id]').forEach((btn) => {
+    btn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const paymentId = btn.getAttribute('data-reminder-id');
+      const payment = sorted.find((p) => p.id === paymentId);
+      openReminderMessageModal({
+        payment,
+        projectName: project.name,
+        customerName: customer ? customer.name : '고객 미지정',
+      });
+    });
+  });
 }
 
 function renderPaymentRow(payment, today) {
   const status = getPaymentStatus(payment, today);
   const overdueDays = getOverdueDays(payment, today);
   const badge = renderStatusBadge(status, overdueDays);
+  const isOverdue = status === PAYMENT_STATUS.OVERDUE;
 
   return `
     <div class="payment-row" data-edit-payment="${payment.id}">
@@ -241,6 +257,10 @@ function renderPaymentRow(payment, today) {
         <span class="list-item__amount">${formatCurrency(payment.amount)}</span>
         ${badge}
       </span>
+      ${isOverdue ? `
+        <span class="schedule-row__actions">
+          <button type="button" class="btn-reminder" data-reminder-id="${payment.id}">${icons.message()} 메시지 만들기</button>
+        </span>` : ''}
     </div>`;
 }
 
