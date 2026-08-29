@@ -21,6 +21,10 @@
   --color-warning: #E08A2E;
   --color-warning-soft: #FCEFDD;
 
+  /* 프로젝트 중요도("중요") 전용 노란색 — 경고성 warning(주황)이나 브랜드 오렌지와 겹치지 않는 톤 */
+  --color-important: #CA8A04;
+  --color-important-soft: #FEF9C3;
+
   --color-dark-surface: #23262F;
   --color-dark-text: #FFFFFF;
   --color-dark-text-secondary: #B4B7C2;

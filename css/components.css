@@ -180,6 +180,17 @@
   border: 1px solid var(--color-border);
 }
 
+/* 프로젝트 중요도 배지 (일반은 배지 자체를 표시하지 않는다) */
+.badge--important {
+  background: var(--color-important-soft);
+  color: var(--color-important);
+}
+
+.badge--urgent {
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
 /* 버튼 */
 .btn-primary {
   width: 100%;
@@ -346,6 +357,12 @@
   margin-bottom: 4px;
 }
 
+.project-card__badges {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .project-card__title {
   font-size: var(--font-size-lg);
   font-weight: 700;
@@ -366,20 +383,323 @@
   margin-top: 4px;
 }
 
-/* 지표(metric) 타이포그래피 */
-.metric-card {
+.project-card__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+/* 태그 칩 — 입력 위젯(삭제 버튼 포함)과 카드 등의 읽기 전용 표시에서 함께 쓴다 */
+.tag-input {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tag-input__chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag-input__chips:empty {
+  display: none;
+}
+
+.tag-input__field {
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-button);
+  padding: 10px var(--space-sm);
+  font-size: var(--font-size-md);
+  font-family: inherit;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+.tag-input__field:disabled {
+  background: var(--color-bg);
+  color: var(--color-text-secondary);
+}
+
+.tag-input__field:focus {
+  outline: 2px solid var(--color-border);
+  border-color: var(--color-text-secondary);
+}
+
+.tag-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 4px 4px 10px;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.tag-chip--readonly {
+  padding: 4px 10px;
+}
+
+.tag-chip__remove {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  color: var(--color-text-secondary);
+}
+
+.tag-chip__remove:hover {
+  background: var(--color-border);
+  color: var(--color-text-primary);
+}
+
+.tag-chip__remove .icon {
+  width: 10px;
+  height: 10px;
+}
+
+/* 프로젝트 검색 + 필터 */
+.project-search {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.project-search__input-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.project-search__icon {
+  position: absolute;
+  left: var(--space-sm);
+  width: 18px;
+  height: 18px;
+  color: var(--color-text-secondary);
+  pointer-events: none;
+}
+
+.project-search__input {
+  width: 100%;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-button);
+  padding: 12px var(--space-sm) 12px 40px;
+  font-size: var(--font-size-md);
+  font-family: inherit;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+.project-search__input:focus {
+  outline: 2px solid var(--color-primary-soft);
+  border-color: var(--color-primary);
+}
+
+.project-search__filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+}
+
+.project-search__sort {
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-button);
+  padding: 8px var(--space-sm);
+  font-size: var(--font-size-sm);
+  font-family: inherit;
+  background: var(--color-surface);
+  color: var(--color-text-primary);
+}
+
+.project-search__priority-filters {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.filter-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  cursor: pointer;
+}
+
+.filter-check input {
+  accent-color: var(--color-primary);
+  cursor: pointer;
+}
+
+.project-search__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.tag-filter-chip {
+  padding: 5px 12px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-xs);
+  font-weight: 600;
+}
+
+.tag-filter-chip:hover {
+  background: var(--color-bg);
+}
+
+.tag-filter-chip.is-active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+}
+
+/* 이번 달 재정 컨디션 — 가로 바 게이지 (원형 게이지 대신). 위에서부터 큰 점수 숫자 → 바 → 하위지표 3개를 가로로. */
+.finance-mood-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.finance-mood-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.finance-mood-card__label {
+  font-size: var(--font-size-md);
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+
+.finance-mood-card__score {
+  font-size: 44px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: var(--color-text-primary);
+}
+
+.finance-mood-card__score-max {
+  font-size: var(--font-size-lg);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  margin-left: 4px;
+}
+
+.finance-mood-bar {
+  width: 100%;
+  height: 14px;
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  overflow: hidden;
+}
+
+.finance-mood-bar__fill {
+  height: 100%;
+  border-radius: var(--radius-pill);
+  transition: width 0.4s ease;
+}
+
+.finance-mood-bar__fill--success {
+  background: var(--color-success);
+}
+
+.finance-mood-bar__fill--warning {
+  background: var(--color-warning);
+}
+
+.finance-mood-bar__fill--danger {
+  background: var(--color-danger);
+}
+
+.finance-mood-submetrics {
+  display: flex;
+  align-items: stretch;
+}
+
+.finance-mood-submetric {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-xs) var(--space-2xs) 0;
+  text-align: center;
+}
+
+.finance-mood-submetric + .finance-mood-submetric {
+  border-left: 1px solid var(--color-border);
+}
+
+.finance-mood-submetric__value {
+  font-size: var(--font-size-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-primary);
+}
+
+.finance-mood-submetric__label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+/* 핵심 지표 히어로 카드 — "이번 달 예상 매출"을 다른 지표보다 확연히 크게 */
+.metric-hero {
   display: flex;
   flex-direction: column;
   gap: 4px;
 }
 
-.metric-label {
-  font-size: var(--font-size-sm);
+.metric-hero__label {
+  font-size: var(--font-size-md);
+  font-weight: 600;
   color: var(--color-text-secondary);
 }
 
-.metric-value {
-  font-size: var(--font-size-metric);
+.metric-hero__value {
+  font-size: 44px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: var(--color-primary);
+}
+
+.metric-hero__hint {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+/* 보조 지표 카드 — 히어로보다 뚜렷하게 작게 */
+.metric-support {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.metric-support__label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.metric-support__value {
+  font-size: var(--font-size-lg);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--color-text-primary);
@@ -388,146 +708,62 @@
   white-space: nowrap;
 }
 
-.metric-value--primary {
-  color: var(--color-primary);
-}
-
-.metric-value--danger {
+.metric-support__value--danger {
   color: var(--color-danger);
 }
 
-.metric-value--success {
+.metric-support__value--success {
   color: var(--color-success);
 }
 
-.metric-value--warning {
-  color: var(--color-warning);
-}
-
-/* Cash Health Score 카드 — 원형 게이지(좌) + 상태/하위지표(우) */
-.health-card {
-  display: flex;
-  align-items: center;
-  gap: var(--space-md);
-}
-
-.health-gauge {
-  position: relative;
-  width: 108px;
-  height: 108px;
-  flex-shrink: 0;
-}
-
-.health-gauge__svg {
-  width: 100%;
-  height: 100%;
-  transform: rotate(-90deg);
-}
-
-.health-gauge__track {
-  fill: none;
-  stroke: var(--color-bg);
-  stroke-width: 9;
-}
-
-.health-gauge__progress {
-  fill: none;
-  stroke-width: 9;
-  stroke-linecap: round;
-  transition: stroke-dashoffset 0.4s ease;
-}
-
-.health-gauge__progress--success {
-  stroke: var(--color-success);
-}
-
-.health-gauge__progress--warning {
-  stroke: var(--color-warning);
-}
-
-.health-gauge__progress--danger {
-  stroke: var(--color-danger);
-}
-
-/* 점수와 "/100"을 같은 줄에 나란히 두면 원 안쪽 여유 폭보다 텍스트가 넓어져 겹치므로,
-   세로로 분리해 배치하고 좌우 padding으로 원의 stroke/가장자리에서 확실히 띄운다. */
-.health-gauge__center {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 0 10px;
-}
-
-.health-gauge__score {
-  font-size: 28px;
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
-  line-height: 1;
-  color: var(--color-text-primary);
-}
-
-.health-gauge__max {
-  font-size: 11px; /* 점수 폰트 크기의 40% 이하 */
-  line-height: 1;
-  margin-top: 3px;
-  color: var(--color-text-secondary);
-}
-
-.health-card__side {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.health-card__label {
-  font-size: var(--font-size-sm);
-  color: var(--color-text-secondary);
-}
-
-.health-card__status {
-  font-size: var(--font-size-lg);
-  font-weight: 700;
-  margin-bottom: var(--space-xs);
-}
-
-.health-card__status--success {
-  color: var(--color-success);
-}
-
-.health-card__status--warning {
-  color: var(--color-warning);
-}
-
-.health-card__status--danger {
-  color: var(--color-danger);
-}
-
-.health-submetrics {
+/* 입금 일정 타임라인 컬럼 (연체 / 이번 주 / 다음 주) */
+.timeline-column {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  padding: var(--space-sm);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
 }
 
-.health-submetric {
+.timeline-column__header {
   display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  font-size: var(--font-size-xs);
 }
 
-.health-submetric__label {
+.timeline-column__title {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-text-primary);
+}
+
+.timeline-column__count {
+  font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
 }
 
-.health-submetric__value {
+.timeline-column__total {
+  font-size: var(--font-size-lg);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--color-text-primary);
+  margin-bottom: var(--space-2xs);
+}
+
+.timeline-column__items {
+  display: flex;
+  flex-direction: column;
+}
+
+.timeline-column__items .schedule-row {
+  padding: var(--space-xs) 0;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.timeline-column__items .schedule-row:last-child {
+  border-bottom: none;
 }
 
 /* 섹션 타이틀 */
@@ -632,17 +868,21 @@
   height: 13px;
 }
 
-/* Today Focus 항목 (다크 카드 내부) */
+/* Today Focus 항목 (다크 카드 내부) — 항목이 여러 개면 세로 나열 대신 가로 스크롤 카드로 훑어본다 */
 .focus-list {
   display: flex;
-  flex-direction: column;
   gap: var(--space-sm);
+  overflow-x: auto;
+  padding-bottom: 2px;
+  scroll-snap-type: x proximity;
 }
 
 .focus-row {
   display: flex;
   align-items: flex-start;
   gap: var(--space-sm);
+  flex: 0 0 240px;
+  scroll-snap-align: start;
 }
 
 .focus-row__icon {
@@ -836,6 +1076,25 @@
 .modal-header h2 {
   font-size: var(--font-size-lg);
   font-weight: 700;
+}
+
+/* 인앱 확인 모달 (window.confirm 대체) */
+.confirm-dialog__message {
+  font-size: var(--font-size-md);
+  color: var(--color-text-secondary);
+  line-height: 1.6;
+  white-space: pre-line;
+}
+
+.confirm-dialog__actions {
+  display: flex;
+  gap: var(--space-sm);
+}
+
+.confirm-dialog__actions .btn-secondary,
+.confirm-dialog__actions .btn-danger {
+  flex: 1;
+  width: auto;
 }
 
 .form-field {

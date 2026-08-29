@@ -22,12 +22,70 @@ export const PROJECT_STATUS_ORDER = [
   PROJECT_STATUS.COMPLETED,
 ];
 
+export const PROJECT_PRIORITY = {
+  NORMAL: 'normal',
+  IMPORTANT: 'important',
+  URGENT: 'urgent',
+};
+
+export const PROJECT_PRIORITY_LABEL = {
+  [PROJECT_PRIORITY.NORMAL]: '일반',
+  [PROJECT_PRIORITY.IMPORTANT]: '중요',
+  [PROJECT_PRIORITY.URGENT]: '긴급',
+};
+
+// 선택 폼(드롭다운)에서 보여줄 순서: 낮음 → 높음
+export const PROJECT_PRIORITY_SELECT_ORDER = [
+  PROJECT_PRIORITY.NORMAL,
+  PROJECT_PRIORITY.IMPORTANT,
+  PROJECT_PRIORITY.URGENT,
+];
+
+// 목록 "중요도순" 정렬에서 쓰는 순서: 긴급 → 중요 → 일반
+export const PROJECT_PRIORITY_SORT_ORDER = [
+  PROJECT_PRIORITY.URGENT,
+  PROJECT_PRIORITY.IMPORTANT,
+  PROJECT_PRIORITY.NORMAL,
+];
+
+export const MAX_TAGS_PER_PROJECT = 10;
+
+// 자유 입력 태그를 정리한다: 공백 제거, 빈 값 제외, 대소문자 무시 중복 제거, 개수 제한.
+export function normalizeTags(tags) {
+  if (!Array.isArray(tags)) return [];
+  const seen = new Set();
+  const result = [];
+  for (const raw of tags) {
+    const tag = String(raw ?? '').trim();
+    if (!tag) continue;
+    const key = tag.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(tag);
+    if (result.length >= MAX_TAGS_PER_PROJECT) break;
+  }
+  return result;
+}
+
+// 예전 데이터(태그/중요도 필드가 아예 없던 시절)를 불러올 때 기본값을 채워 넣는다.
+export function normalizeProject(project) {
+  return {
+    ...project,
+    tags: normalizeTags(project.tags),
+    priority: Object.values(PROJECT_PRIORITY).includes(project.priority)
+      ? project.priority
+      : PROJECT_PRIORITY.NORMAL,
+  };
+}
+
 export function createProject({
   customerId,
   name,
   description = '',
   contractAmount,
   status = PROJECT_STATUS.IN_PROGRESS,
+  tags = [],
+  priority = PROJECT_PRIORITY.NORMAL,
   startDate,
   endDate,
 }) {
@@ -38,6 +96,8 @@ export function createProject({
     description: (description ?? '').trim(),
     contractAmount: Number(contractAmount),
     status,
+    tags: normalizeTags(tags),
+    priority: Object.values(PROJECT_PRIORITY).includes(priority) ? priority : PROJECT_PRIORITY.NORMAL,
     startDate,
     endDate,
     createdAt: new Date().toISOString(),

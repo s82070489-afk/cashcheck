@@ -3,10 +3,18 @@
 // 결제 탭: 결제 회차 목록과 등록/수정(paymentFormView 위임), 입금 완료 체크.
 
 import { getState, updateProject, deleteProject, updatePayment } from '../state/store.js';
-import { validateProject, PROJECT_STATUS_ORDER, PROJECT_STATUS_LABEL } from '../models/project.js';
+import {
+  validateProject,
+  PROJECT_STATUS_ORDER,
+  PROJECT_STATUS_LABEL,
+  PROJECT_PRIORITY_SELECT_ORDER,
+  PROJECT_PRIORITY_LABEL,
+} from '../models/project.js';
 import { getPaymentStatus, getOverdueDays, PAYMENT_STATUS } from '../models/payment.js';
 import { openPaymentForm } from './paymentFormView.js';
 import { openReminderMessageModal } from './reminderMessageView.js';
+import { openConfirmDialog } from './confirmDialogView.js';
+import { createTagInput } from './tagInputView.js';
 import { formatCurrency } from '../utils/currency.js';
 import { formatDateForDisplay, getTodayDateString, diffInDays } from '../utils/date.js';
 import { escapeHtml } from '../utils/sanitize.js';
@@ -50,11 +58,15 @@ export function renderProjectDetailView(container, { projectId, subTab, navigate
   `;
 
   document.getElementById('deleteProjectBtn').addEventListener('click', () => {
-    const confirmed = window.confirm(`'${project.name}' 프로젝트를 삭제할까요?\n등록된 결제 회차도 함께 삭제되며 되돌릴 수 없습니다.`);
-    if (confirmed) {
-      deleteProject(project.id);
-      navigate('#/projects');
-    }
+    openConfirmDialog({
+      title: '프로젝트를 삭제할까요?',
+      message: `'${project.name}' 프로젝트를 삭제하면 등록된 결제 회차도 함께 삭제되며, 되돌릴 수 없습니다.`,
+      confirmLabel: '삭제',
+      onConfirm: () => {
+        deleteProject(project.id);
+        navigate('#/projects');
+      },
+    });
   });
 
   document.getElementById('detailTabs').querySelectorAll('[data-tab]').forEach((btn) => {
@@ -84,6 +96,10 @@ function renderOverviewTab(project, customer, state) {
     .map((s) => `<option value="${s}" ${s === project.status ? 'selected' : ''}>${PROJECT_STATUS_LABEL[s]}</option>`)
     .join('');
 
+  const priorityOptions = PROJECT_PRIORITY_SELECT_ORDER
+    .map((p) => `<option value="${p}" ${p === project.priority ? 'selected' : ''}>${PROJECT_PRIORITY_LABEL[p]}</option>`)
+    .join('');
+
   area.innerHTML = `
     <form id="overviewForm" class="overview-grid" novalidate>
       <div class="card overview-form-card">
@@ -103,6 +119,10 @@ function renderOverviewTab(project, customer, state) {
           <label for="editContractAmount">계약 금액</label>
           <input type="number" id="editContractAmount" min="0" step="1" value="${project.contractAmount}" />
         </div>
+        <div class="form-field">
+          <label>태그</label>
+          <div id="editTagsInput"></div>
+        </div>
         <div class="form-row">
           <div class="form-field">
             <label for="editStartDate">시작일</label>
@@ -116,9 +136,15 @@ function renderOverviewTab(project, customer, state) {
       </div>
 
       <div class="card status-card">
-        <div class="form-field">
-          <label for="editStatus">상태</label>
-          <select id="editStatus">${statusOptions}</select>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="editStatus">상태</label>
+            <select id="editStatus">${statusOptions}</select>
+          </div>
+          <div class="form-field">
+            <label for="editPriority">중요도</label>
+            <select id="editPriority">${priorityOptions}</select>
+          </div>
         </div>
         <div class="status-card__summary">
           <p class="status-card__summary-row"><span>시작일</span><span>${formatDateForDisplay(project.startDate)}</span></p>
@@ -131,6 +157,8 @@ function renderOverviewTab(project, customer, state) {
     </form>
   `;
 
+  const tagInput = createTagInput(document.getElementById('editTagsInput'), project.tags);
+
   document.getElementById('overviewForm').addEventListener('submit', (event) => {
     event.preventDefault();
     const errorEl = document.getElementById('overviewFormError');
@@ -140,6 +168,7 @@ function renderOverviewTab(project, customer, state) {
     const description = document.getElementById('editProjectDescription').value;
     const contractAmount = document.getElementById('editContractAmount').value;
     const status = document.getElementById('editStatus').value;
+    const priority = document.getElementById('editPriority').value;
     const startDate = document.getElementById('editStartDate').value;
     const endDate = document.getElementById('editEndDate').value;
 
@@ -156,6 +185,8 @@ function renderOverviewTab(project, customer, state) {
       description: description.trim(),
       contractAmount: Number(contractAmount),
       status,
+      priority,
+      tags: tagInput.getTags(),
       startDate,
       endDate,
     });

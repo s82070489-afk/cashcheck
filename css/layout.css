@@ -112,30 +112,28 @@
   justify-content: space-between;
 }
 
-/* 대시보드 1행 — Cash Health Score(좁게, 좌) + 핵심 지표 그리드(우) */
-.dashboard-top {
-  display: grid;
-  grid-template-columns: minmax(240px, 300px) 1fr;
-  gap: var(--space-md);
-  align-items: stretch;
-}
-
-/* auto-fill/minmax: 카드 개수가 열 수로 나누어떨어지지 않아도(5개 등) 각 카드가
-   동일한 폭을 유지하고, 남는 셀은 그냥 비워둔다 (마지막 줄 카드가 늘어나지 않음). */
-.metrics-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+/* 핵심 지표: 히어로 카드(위, 전체 폭) + 보조 카드 4개(아래, 촘촘한 그리드).
+   "카드 5개를 균일한 그리드로 나열"하는 형태를 피하고 폭 위계를 분명히 준다. */
+.metrics-hero-layout {
+  display: flex;
+  flex-direction: column;
   gap: var(--space-sm);
 }
 
-.metrics-grid > .metric-card {
+.metrics-support-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-sm);
+}
+
+.metrics-support-grid > .metric-support {
   min-width: 0;
 }
 
-/* 대시보드 2행 — Today Focus(좌) + 입금 일정(우) 2컬럼 */
-.dashboard-bottom {
+/* 입금 일정 — 연체/이번 주/다음 주를 가로로 나열하는 타임라인 스트립 */
+.schedule-timeline {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: var(--space-md);
   align-items: start;
 }
@@ -191,18 +189,23 @@
   }
 }
 
-/* ── 태블릿: 대시보드/상세 2컬럼 그리드를 스택으로, 프로젝트 카드 2개씩 ── */
+/* ── 태블릿: 보조 지표 카드 2열로, 타임라인은 가로 스크롤 스트립으로, 프로젝트 카드 2개씩 ── */
 @media (max-width: 900px) {
-  .dashboard-top {
-    grid-template-columns: 1fr;
-  }
-
-  .metrics-grid {
+  .metrics-support-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .dashboard-bottom {
-    grid-template-columns: 1fr;
+  .schedule-timeline {
+    grid-auto-flow: column;
+    grid-template-columns: none;
+    grid-auto-columns: minmax(240px, 1fr);
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    padding-bottom: 4px;
+  }
+
+  .timeline-column {
+    scroll-snap-align: start;
   }
 
   .project-grid {
@@ -270,8 +273,12 @@
     gap: var(--space-md);
   }
 
-  .metrics-grid {
+  .metrics-support-grid {
     grid-template-columns: 1fr;
+  }
+
+  .schedule-timeline {
+    grid-auto-columns: 82%;
   }
 
   .project-grid {

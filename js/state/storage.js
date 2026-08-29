@@ -2,21 +2,20 @@
 // JSON 내보내기/불러오기(백업·복원)를 담당한다. 다른 레이어는 이 파일을 통해서만 localStorage에 접근한다.
 
 import { SCHEMA_VERSION, STORAGE_KEY, createEmptyData } from '../../data/schema.js';
+import { normalizeProject } from '../models/project.js';
 
 // 향후 스키마가 바뀌면 여기에 버전별 변환 단계를 추가한다. (현재는 v1만 존재)
+// schemaVersion이 그대로여도, project에 태그/중요도처럼 나중에 추가된 필드는
+// normalizeProject()로 항상 기본값을 채워 넣는다 (예전 데이터와의 하위 호환).
 function migrate(data) {
   if (!data || typeof data !== 'object') return createEmptyData();
   if (!Array.isArray(data.customers) || !Array.isArray(data.projects) || !Array.isArray(data.payments)) {
     return createEmptyData();
   }
-  if (data.schemaVersion === SCHEMA_VERSION) {
-    return data;
-  }
-  // 알 수 없는/이전 버전의 데이터는 안전하게 현재 버전 형식으로 맞춰 반환한다.
   return {
     schemaVersion: SCHEMA_VERSION,
     customers: data.customers,
-    projects: data.projects,
+    projects: data.projects.map(normalizeProject),
     payments: data.payments,
   };
 }
