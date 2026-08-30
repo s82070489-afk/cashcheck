@@ -237,6 +237,7 @@ function renderPaymentList(payments, project, customer) {
     row.addEventListener('click', (event) => {
       if (event.target.closest('[data-toggle-paid]')) return;
       if (event.target.closest('[data-reminder-id]')) return;
+      if (event.target.closest('[data-refund-id]')) return;
       const paymentId = row.getAttribute('data-edit-payment');
       const payment = sorted.find((p) => p.id === paymentId);
       openPaymentForm({ projectId: payment.projectId, payment });
@@ -267,6 +268,22 @@ function renderPaymentList(payments, project, customer) {
       });
     });
   });
+
+  area.querySelectorAll('[data-refund-id]').forEach((btn) => {
+    btn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      const paymentId = btn.getAttribute('data-refund-id');
+      const payment = sorted.find((p) => p.id === paymentId);
+      openConfirmDialog({
+        title: '환불 처리',
+        message: `'${payment.name}' ${formatCurrency(payment.amount)}을 환불 처리할까요?\n환불 처리한 회차는 매출·미수금 집계에서 제외되며 되돌릴 수 없습니다.`,
+        confirmLabel: '환불 처리',
+        onConfirm: () => {
+          updatePayment(paymentId, { isRefunded: true, refundedAt: getTodayDateString() });
+        },
+      });
+    });
+  });
 }
 
 function renderPaymentRow(payment, today) {
@@ -274,11 +291,18 @@ function renderPaymentRow(payment, today) {
   const overdueDays = getOverdueDays(payment, today);
   const badge = renderStatusBadge(status, overdueDays);
   const isOverdue = status === PAYMENT_STATUS.OVERDUE;
+  const canRefund = status === PAYMENT_STATUS.PAID;
 
   return `
     <div class="payment-row" data-edit-payment="${payment.id}">
       <span class="payment-row__checkbox">
-        <input type="checkbox" data-toggle-paid="${payment.id}" aria-label="입금 완료" ${payment.isPaid ? 'checked' : ''} />
+        <input
+          type="checkbox"
+          data-toggle-paid="${payment.id}"
+          aria-label="입금 완료"
+          ${payment.isPaid ? 'checked' : ''}
+          ${payment.isRefunded ? 'disabled' : ''}
+        />
       </span>
       <span class="list-item__body">
         <span class="list-item__title">${escapeHtml(payment.name)}</span>
@@ -292,10 +316,15 @@ function renderPaymentRow(payment, today) {
         <span class="schedule-row__actions">
           <button type="button" class="btn-reminder" data-reminder-id="${payment.id}">${icons.message()} 메시지 만들기</button>
         </span>` : ''}
+      ${canRefund ? `
+        <span class="schedule-row__actions">
+          <button type="button" class="btn-danger btn-danger--inline" data-refund-id="${payment.id}">환불 처리</button>
+        </span>` : ''}
     </div>`;
 }
 
 function renderStatusBadge(status, overdueDays) {
+  if (status === PAYMENT_STATUS.REFUNDED) return `<span class="badge badge--neutral">환불됨</span>`;
   if (status === PAYMENT_STATUS.PAID) return `<span class="badge badge--success">입금완료</span>`;
   if (status === PAYMENT_STATUS.OVERDUE) return `<span class="badge badge--danger">연체 ${overdueDays}일</span>`;
   return `<span class="badge badge--neutral">예정</span>`;

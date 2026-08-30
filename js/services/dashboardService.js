@@ -47,7 +47,8 @@ function calculateCashHealthScore({ outstandingRatio, overdueCount, paymentRate 
 }
 
 export function getDashboardMetrics(state, todayDateString = getTodayDateString()) {
-  const enriched = getEnrichedPayments(state, todayDateString);
+  // 환불된 회차는 실제로 들어온/들어올 돈이 아니므로 매출·미수금·입금률 등 모든 집계에서 제외한다.
+  const enriched = getEnrichedPayments(state, todayDateString).filter((p) => p.status !== PAYMENT_STATUS.REFUNDED);
   const todayRef = parseDateString(todayDateString);
 
   // 이번 달 예상 매출: 예정일이 이번 달인 모든 회차 금액 합 (완료 여부 무관)
@@ -112,7 +113,7 @@ export function getDashboardMetrics(state, todayDateString = getTodayDateString(
 
 // 오늘 기준 "연체 N일 경과" + "계약 종료 임박(7일 이내)" 항목을 심각도 순으로 최대 5개 반환한다.
 export function getTodayFocusItems(state, todayDateString = getTodayDateString()) {
-  const enriched = getEnrichedPayments(state, todayDateString);
+  const enriched = getEnrichedPayments(state, todayDateString).filter((p) => p.status !== PAYMENT_STATUS.REFUNDED);
 
   const overdueItems = enriched
     .filter((p) => p.status === PAYMENT_STATUS.OVERDUE)

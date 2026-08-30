@@ -34,7 +34,10 @@ function buildGroup(items) {
  * 각 그룹은 { items, count, total } 형태다.
  */
 export function groupPaymentsByTimeframe(state, todayDateString = getTodayDateString()) {
-  const enriched = getEnrichedPayments(state, todayDateString).filter((p) => p.status !== PAYMENT_STATUS.PAID);
+  // 입금 완료·환불된 회차는 "앞으로 받을 돈" 타임라인에 보일 필요가 없다.
+  const enriched = getEnrichedPayments(state, todayDateString).filter(
+    (p) => p.status !== PAYMENT_STATUS.PAID && p.status !== PAYMENT_STATUS.REFUNDED
+  );
 
   const today = new Date();
   const weekStart = getStartOfWeek(today);

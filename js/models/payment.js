@@ -8,6 +8,7 @@ export const PAYMENT_STATUS = {
   PAID: 'paid',
   OVERDUE: 'overdue',
   SCHEDULED: 'scheduled',
+  REFUNDED: 'refunded',
 };
 
 export function createPayment({ projectId, name, amount, dueDate }) {
@@ -19,6 +20,8 @@ export function createPayment({ projectId, name, amount, dueDate }) {
     dueDate,
     isPaid: false,
     actualPaidDate: null,
+    isRefunded: false,
+    refundedAt: null,
     createdAt: new Date().toISOString(),
   };
 }
@@ -39,6 +42,7 @@ export function validatePayment({ name, amount, dueDate }) {
 }
 
 export function getPaymentStatus(payment, todayDateString = getTodayDateString()) {
+  if (payment.isRefunded) return PAYMENT_STATUS.REFUNDED;
   if (payment.isPaid) return PAYMENT_STATUS.PAID;
   if (payment.dueDate < todayDateString) return PAYMENT_STATUS.OVERDUE;
   return PAYMENT_STATUS.SCHEDULED;
