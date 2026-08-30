@@ -2,7 +2,7 @@
 // 개요 탭: 좌(프로젝트 정보 폼) / 우(상태 카드: 상태 드롭다운 + 일정 요약 + 저장) 2컬럼.
 // 결제 탭: 결제 회차 목록과 등록/수정(paymentFormView 위임), 입금 완료 체크.
 
-import { getState, updateProject, deleteProject, updatePayment } from '../state/store.js';
+import { getState, updateProject, deleteProject, updatePayment, addCustomer } from '../state/store.js';
 import {
   validateProject,
   PROJECT_STATUS_ORDER,
@@ -10,6 +10,7 @@ import {
   PROJECT_PRIORITY_SELECT_ORDER,
   PROJECT_PRIORITY_LABEL,
 } from '../models/project.js';
+import { createCustomer, validateCustomer, NEW_CUSTOMER_OPTION_VALUE } from '../models/customer.js';
 import { getPaymentStatus, getOverdueDays, PAYMENT_STATUS } from '../models/payment.js';
 import { openPaymentForm } from './paymentFormView.js';
 import { openReminderMessageModal } from './reminderMessageView.js';
@@ -91,6 +92,7 @@ function renderOverviewTab(project, customer, state) {
   const customerOptions = state.customers
     .map((c) => `<option value="${c.id}" ${c.id === project.customerId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`)
     .join('');
+  const customerOptionsWithNew = `${customerOptions}<option value="${NEW_CUSTOMER_OPTION_VALUE}">+ 새 고객 추가</option>`;
 
   const statusOptions = PROJECT_STATUS_ORDER
     .map((s) => `<option value="${s}" ${s === project.status ? 'selected' : ''}>${PROJECT_STATUS_LABEL[s]}</option>`)
@@ -105,7 +107,11 @@ function renderOverviewTab(project, customer, state) {
       <div class="card overview-form-card">
         <div class="form-field">
           <label for="editCustomerId">고객</label>
-          <select id="editCustomerId">${customerOptions}</select>
+          <select id="editCustomerId">${customerOptionsWithNew}</select>
+        </div>
+        <div class="form-field" id="editNewCustomerField" hidden>
+          <label for="editNewCustomerName">신규 고객명</label>
+          <input type="text" id="editNewCustomerName" placeholder="고객명을 입력하세요" />
         </div>
         <div class="form-field">
           <label for="editProjectName">프로젝트명</label>
@@ -159,11 +165,22 @@ function renderOverviewTab(project, customer, state) {
 
   const tagInput = createTagInput(document.getElementById('editTagsInput'), project.tags);
 
+  const editCustomerSelect = document.getElementById('editCustomerId');
+  const editNewCustomerField = document.getElementById('editNewCustomerField');
+  editCustomerSelect.addEventListener('change', () => {
+    editNewCustomerField.hidden = editCustomerSelect.value !== NEW_CUSTOMER_OPTION_VALUE;
+  });
+
   document.getElementById('overviewForm').addEventListener('submit', (event) => {
     event.preventDefault();
     const errorEl = document.getElementById('overviewFormError');
+    const showError = (message) => {
+      errorEl.textContent = message;
+      errorEl.hidden = false;
+    };
 
-    const customerId = document.getElementById('editCustomerId').value;
+    const selectedCustomer = editCustomerSelect.value;
+    const newCustomerName = document.getElementById('editNewCustomerName').value;
     const name = document.getElementById('editProjectName').value;
     const description = document.getElementById('editProjectDescription').value;
     const contractAmount = document.getElementById('editContractAmount').value;
@@ -172,11 +189,26 @@ function renderOverviewTab(project, customer, state) {
     const startDate = document.getElementById('editStartDate').value;
     const endDate = document.getElementById('editEndDate').value;
 
-    const errors = validateProject({ customerId, name, contractAmount, status, startDate, endDate });
+    if (selectedCustomer === NEW_CUSTOMER_OPTION_VALUE) {
+      const customerErrors = validateCustomer({ name: newCustomerName });
+      if (customerErrors.length > 0) {
+        showError(customerErrors[0]);
+        return;
+      }
+    }
+
+    const errors = validateProject({ customerId: selectedCustomer, name, contractAmount, status, startDate, endDate });
     if (errors.length > 0) {
-      errorEl.textContent = errors[0];
-      errorEl.hidden = false;
+      showError(errors[0]);
       return;
+    }
+    errorEl.hidden = true;
+
+    let customerId = selectedCustomer;
+    if (selectedCustomer === NEW_CUSTOMER_OPTION_VALUE) {
+      const customer = createCustomer({ name: newCustomerName });
+      addCustomer(customer);
+      customerId = customer.id;
     }
 
     updateProject(project.id, {

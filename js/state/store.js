@@ -31,6 +31,16 @@ export function addCustomer(customer) {
   persistAndNotify();
 }
 
+export function updateCustomer(customerId, patch) {
+  state = {
+    ...state,
+    customers: state.customers.map((customer) =>
+      customer.id === customerId ? { ...customer, ...patch } : customer
+    ),
+  };
+  persistAndNotify();
+}
+
 export function addProject(project) {
   state = { ...state, projects: [...state.projects, project] };
   persistAndNotify();

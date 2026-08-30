@@ -3,6 +3,7 @@
 
 import { SCHEMA_VERSION, STORAGE_KEY, createEmptyData } from '../../data/schema.js';
 import { normalizeProject } from '../models/project.js';
+import { normalizeCustomer } from '../models/customer.js';
 
 // 향후 스키마가 바뀌면 여기에 버전별 변환 단계를 추가한다. (현재는 v1만 존재)
 // schemaVersion이 그대로여도, project에 태그/중요도처럼 나중에 추가된 필드는
@@ -14,7 +15,7 @@ function migrate(data) {
   }
   return {
     schemaVersion: SCHEMA_VERSION,
-    customers: data.customers,
+    customers: data.customers.map(normalizeCustomer),
     projects: data.projects.map(normalizeProject),
     payments: data.payments,
   };

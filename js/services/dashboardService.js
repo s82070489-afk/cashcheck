@@ -147,3 +147,39 @@ export function getTodayFocusItems(state, todayDateString = getTodayDateString()
     .sort((a, b) => b.severity - a.severity)
     .slice(0, 5);
 }
+
+// 최근 N개월(기본 6개월)간 월별 "실제 입금 완료" 총액을 오래된 달 → 최신 달 순으로 반환한다.
+// 환불된 회차는 실제로 들어온 돈이 아니므로 제외한다 (getDashboardMetrics와 동일한 원칙).
+// 값이 있는 달(0원 초과)이 3개월 미만이면 hasEnoughData: false — 대시보드에서 빈 상태 문구로 대체한다.
+export function getCashFlowTrend(state, monthsCount = 6, referenceDate = new Date()) {
+  const enriched = getEnrichedPayments(state).filter(
+    (p) => p.status !== PAYMENT_STATUS.REFUNDED && p.isPaid && p.actualPaidDate
+  );
+
+  const months = [];
+  for (let i = monthsCount - 1; i >= 0; i--) {
+    const d = new Date(referenceDate.getFullYear(), referenceDate.getMonth() - i, 1);
+    months.push({ year: d.getFullYear(), month: d.getMonth(), label: `${d.getMonth() + 1}월` });
+  }
+
+  const values = months.map(({ year, month }) =>
+    enriched
+      .filter((p) => {
+        const paidDate = parseDateString(p.actualPaidDate);
+        return paidDate.getFullYear() === year && paidDate.getMonth() === month;
+      })
+      .reduce((sum, p) => sum + p.amount, 0)
+  );
+
+  const monthsWithData = values.filter((v) => v > 0).length;
+  const last = values[values.length - 1];
+  const previous = values[values.length - 2];
+  const changePercent = previous > 0 ? Math.round(((last - previous) / previous) * 100) : null;
+
+  return {
+    labels: months.map((m) => m.label),
+    values,
+    changePercent,
+    hasEnoughData: monthsWithData >= 3,
+  };
+}

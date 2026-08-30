@@ -4,6 +4,8 @@ import { subscribe } from './state/store.js';
 import { renderDashboardView } from './views/dashboardView.js';
 import { renderProjectListView } from './views/projectListView.js';
 import { renderProjectDetailView } from './views/projectDetailView.js';
+import { renderCustomerListView } from './views/customerListView.js';
+import { renderCustomerDetailView } from './views/customerDetailView.js';
 import { renderSettingsView } from './views/settingsView.js';
 import { icons, logoWalletIcon } from './utils/icons.js';
 import { escapeHtml } from './utils/sanitize.js';
@@ -15,13 +17,19 @@ const viewRootEl = document.getElementById('viewRoot');
 const TABS = [
   { key: 'dashboard', label: '홈', path: '#/dashboard' },
   { key: 'projects', label: '프로젝트', path: '#/projects' },
+  { key: 'customers', label: '고객', path: '#/customers' },
   { key: 'settings', label: '설정', path: '#/settings' },
 ];
+
+// 상세 화면(프로젝트/고객)의 activeKey·뒤로가기 대상은 각각 목록 화면으로 매핑한다.
+const DETAIL_TO_LIST = { projectDetail: 'projects', customerDetail: 'customers' };
 
 const TOP_BAR_CONFIG = {
   dashboard: { title: 'CashCheck', showBack: false },
   projects: { title: '프로젝트', showBack: false },
-  projectDetail: { title: '프로젝트 상세', showBack: true },
+  projectDetail: { title: '프로젝트 상세', showBack: true, backPath: '#/projects' },
+  customers: { title: '고객', showBack: false },
+  customerDetail: { title: '고객 상세', showBack: true, backPath: '#/customers' },
   settings: { title: '설정', showBack: false },
 };
 
@@ -34,6 +42,10 @@ function parseRoute() {
     return { name: 'projectDetail', projectId: segments[1], subTab };
   }
   if (segments[0] === 'projects') return { name: 'projects' };
+  if (segments[0] === 'customers' && segments[1]) {
+    return { name: 'customerDetail', customerId: segments[1] };
+  }
+  if (segments[0] === 'customers') return { name: 'customers' };
   if (segments[0] === 'settings') return { name: 'settings' };
   return { name: 'dashboard' };
 }
@@ -43,7 +55,7 @@ function navigate(path) {
 }
 
 function renderTopNav(route) {
-  const activeKey = route.name === 'projectDetail' ? 'projects' : route.name;
+  const activeKey = DETAIL_TO_LIST[route.name] ?? route.name;
 
   topNavEl.innerHTML = `
     <span class="top-nav__brand">${logoWalletIcon()}CashCheck</span>
@@ -72,7 +84,7 @@ function renderTopBar(route) {
   `;
 
   if (config.showBack) {
-    document.getElementById('topBarBack').addEventListener('click', () => navigate('#/projects'));
+    document.getElementById('topBarBack').addEventListener('click', () => navigate(config.backPath ?? '#/dashboard'));
   }
 }
 
@@ -82,6 +94,10 @@ function renderView(route) {
     renderProjectListView(viewRootEl, { navigate });
   } else if (route.name === 'projectDetail') {
     renderProjectDetailView(viewRootEl, { projectId: route.projectId, subTab: route.subTab, navigate });
+  } else if (route.name === 'customers') {
+    renderCustomerListView(viewRootEl, { navigate });
+  } else if (route.name === 'customerDetail') {
+    renderCustomerDetailView(viewRootEl, { customerId: route.customerId, navigate });
   } else if (route.name === 'settings') {
     renderSettingsView(viewRootEl, { navigate });
   } else {

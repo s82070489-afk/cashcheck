@@ -1,13 +1,19 @@
 // CFO 대시보드(홈) 화면 렌더링.
-// 표시 항목은 이전과 동일하다(현금 컨디션 히어로 + 하위지표, 핵심 지표 4개, 신경 쓸 항목, 입금 일정) —
-// 좌측 고정 사이드바를 없앤 상단 헤더 + 가로형 와이드 레이아웃에 맞춰 배치만 바꿨다: 헤더 바로 아래
-// 2단 그리드(좌 현금 컨디션 히어로 / 우 신경 쓸 항목), 그 아래 보조 지표, 가로 스크롤 입금 일정 카드.
+// 헤더 바로 아래 2단 그리드(좌 현금 컨디션 히어로 / 우 신경 쓸 항목) → 최근 6개월 현금흐름
+// 추이 차트 → 보조 지표 4개 → 가로 스크롤 입금 일정 카드 순으로 배치한다.
 // 데이터 계산 로직(dashboardService/scheduleService)은 그대로 둔다.
 
 import { getState } from '../state/store.js';
-import { getDashboardMetrics, getTodayFocusItems, getHealthStatus, HEALTH_STATUS_LABEL } from '../services/dashboardService.js';
+import {
+  getDashboardMetrics,
+  getTodayFocusItems,
+  getHealthStatus,
+  HEALTH_STATUS_LABEL,
+  getCashFlowTrend,
+} from '../services/dashboardService.js';
 import { groupPaymentsByTimeframe } from '../services/scheduleService.js';
 import { renderTodayFocusCard } from './todayFocusView.js';
+import { renderCashFlowChartCard } from './cashFlowChartView.js';
 import { openReminderMessageModal } from './reminderMessageView.js';
 import { PAYMENT_STATUS } from '../models/payment.js';
 import { formatCurrency, formatPercent } from '../utils/currency.js';
@@ -23,12 +29,15 @@ export function renderDashboardView(container) {
   const focusItems = getTodayFocusItems(state);
   const groups = groupPaymentsByTimeframe(state);
   const schedulePayments = [...groups.overdue.items, ...groups.thisWeek.items, ...groups.nextWeek.items];
+  const cashFlowTrend = getCashFlowTrend(state);
 
   container.innerHTML = `
     <div class="dashboard-hero-grid">
       ${renderCashHeroCard(metrics)}
       ${renderTodayFocusCard(focusItems)}
     </div>
+
+    ${renderCashFlowChartCard(cashFlowTrend)}
 
     <section class="metrics-support-grid">
       ${renderSupportMetric('이번 달 입금 완료', formatCurrency(metrics.actualRevenueThisMonth), 'success')}

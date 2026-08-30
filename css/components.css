@@ -372,6 +372,24 @@
   gap: 4px;
 }
 
+/* 카드 안에서 아이콘 + 한 줄 텍스트를 나란히 두는 용도 (고객 카드의 이메일/전화번호 행 등) */
+.card-contact-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.card-contact-row .icon {
+  flex-shrink: 0;
+  width: 14px;
+  height: 14px;
+}
+
 /* 태그 칩 — 입력 위젯(삭제 버튼 포함)과 카드 등의 읽기 전용 표시에서 함께 쓴다 */
 .tag-input {
   display: flex;
@@ -656,6 +674,47 @@
 .metric-hero__hint {
   font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
+}
+
+/* 최근 6개월 현금흐름 추이 카드 — 헤더(타이틀 + 전월 대비 증감) + 바 차트(인라인 SVG) */
+.cashflow-card__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: var(--space-sm);
+}
+
+.cashflow-card__change {
+  font-size: var(--font-size-sm);
+  font-weight: 700;
+  color: var(--color-text-secondary);
+}
+
+.cashflow-card__change--up {
+  color: var(--color-success);
+}
+
+.cashflow-card__change--down {
+  color: var(--color-danger);
+}
+
+.cashflow-chart {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.cashflow-chart__value {
+  font-family: var(--font-family);
+  font-size: 11px;
+  font-weight: 700;
+  fill: var(--color-text-secondary);
+}
+
+.cashflow-chart__label {
+  font-family: var(--font-family);
+  font-size: 12px;
+  fill: var(--color-text-secondary);
 }
 
 /* 보조 지표 카드 — 히어로보다 뚜렷하게 작게 */

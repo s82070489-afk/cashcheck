@@ -2,7 +2,7 @@
 // (고객은 프로젝트 등록 폼 안에서 기존 고객 선택 또는 신규 고객 추가로 함께 관리한다.)
 
 import { getState, addCustomer, addProject } from '../state/store.js';
-import { createCustomer, validateCustomer } from '../models/customer.js';
+import { createCustomer, validateCustomer, NEW_CUSTOMER_OPTION_VALUE } from '../models/customer.js';
 import {
   createProject,
   validateProject,
@@ -20,7 +20,6 @@ import { formatCurrency } from '../utils/currency.js';
 import { escapeHtml } from '../utils/sanitize.js';
 import { icons } from '../utils/icons.js';
 
-const NEW_CUSTOMER_VALUE = '__new__';
 const SEARCH_DEBOUNCE_MS = 250;
 
 // 검색어/필터/정렬은 이 화면을 다시 그릴 때마다(스토어 변경 등) 유지되어야 하므로 모듈 스코프에 둔다.
@@ -237,7 +236,7 @@ function openAddProjectModal() {
             <select id="customerSelect">
               <option value="">고객을 선택하세요</option>
               ${customerOptions}
-              <option value="${NEW_CUSTOMER_VALUE}">+ 새 고객 추가</option>
+              <option value="${NEW_CUSTOMER_OPTION_VALUE}">+ 새 고객 추가</option>
             </select>
           </div>
           <div class="form-field" id="newCustomerField" hidden>
@@ -300,7 +299,7 @@ function openAddProjectModal() {
   const customerSelect = document.getElementById('customerSelect');
   const newCustomerField = document.getElementById('newCustomerField');
   customerSelect.addEventListener('change', () => {
-    newCustomerField.hidden = customerSelect.value !== NEW_CUSTOMER_VALUE;
+    newCustomerField.hidden = customerSelect.value !== NEW_CUSTOMER_OPTION_VALUE;
   });
 
   document.getElementById('projectForm').addEventListener('submit', (event) => {
@@ -326,7 +325,7 @@ function openAddProjectModal() {
       return;
     }
 
-    if (selectedCustomer === NEW_CUSTOMER_VALUE) {
+    if (selectedCustomer === NEW_CUSTOMER_OPTION_VALUE) {
       const customerErrors = validateCustomer({ name: newCustomerName });
       if (customerErrors.length > 0) {
         showError(customerErrors[0]);
@@ -348,7 +347,7 @@ function openAddProjectModal() {
     }
 
     let customerId = selectedCustomer;
-    if (selectedCustomer === NEW_CUSTOMER_VALUE) {
+    if (selectedCustomer === NEW_CUSTOMER_OPTION_VALUE) {
       const customer = createCustomer({ name: newCustomerName });
       addCustomer(customer);
       customerId = customer.id;
