@@ -192,7 +192,7 @@ function renderProjectCard(project, state) {
         <span class="list-item__icon">${icons.folder()}</span>
         <span class="project-card__badges">
           ${renderPriorityBadge(project.priority)}
-          <span class="badge badge--neutral">${escapeHtml(PROJECT_STATUS_LABEL[project.status] ?? project.status)}</span>
+          <span class="badge badge--neutral">${escapeHtml(PROJECT_STATUS_LABEL[project.status] ?? '알 수 없음')}</span>
         </span>
       </span>
       <span class="project-card__title">${escapeHtml(project.name)}</span>

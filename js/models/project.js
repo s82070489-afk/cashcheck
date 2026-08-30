@@ -67,7 +67,9 @@ export function normalizeTags(tags) {
   return result;
 }
 
-// 예전 데이터(태그/중요도 필드가 아예 없던 시절)를 불러올 때 기본값을 채워 넣는다.
+// 예전 데이터(태그/중요도 필드가 아예 없던 시절)나 외부에서 불러온 JSON에 알 수 없는/형식이 다른
+// status 값(예: "in_progress")이 들어와도, 매핑에 없는 원본 문자열을 그대로 화면에 노출하는 대신
+// 안전한 기본 상태로 맞춰서 배지·드롭다운이 깨지지 않게 한다.
 export function normalizeProject(project) {
   return {
     ...project,
@@ -75,6 +77,7 @@ export function normalizeProject(project) {
     priority: Object.values(PROJECT_PRIORITY).includes(project.priority)
       ? project.priority
       : PROJECT_PRIORITY.NORMAL,
+    status: PROJECT_STATUS_ORDER.includes(project.status) ? project.status : PROJECT_STATUS.IN_PROGRESS,
   };
 }
 

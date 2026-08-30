@@ -869,9 +869,14 @@
 }
 
 /* Today Focus 항목 (다크 카드 내부) — 항목이 여러 개면 세로 나열 대신 가로 스크롤 카드로 훑어본다.
-   스크롤 자체(드래그/스와이프/트랙패드)는 그대로 두고 브라우저 기본 스크롤바만 시각적으로 숨긴다. */
+   스크롤 자체(드래그/스와이프/트랙패드)는 그대로 두고 브라우저 기본 스크롤바만 시각적으로 숨긴다.
+   주의: overflow-x를 auto로 두면 스펙상 overflow-y도 (visible로 명시해도 무시되고) 암묵적으로
+   auto로 계산된다. 그래서 세로 클리핑을 막는 실질적인 안전장치는 "overflow-y: visible" 선언이 아니라
+   .focus-list/.card--dark에 고정 height를 절대 주지 않는 것이다 — 높이가 콘텐츠에 맞춰 자동으로 늘어나는
+   한 세로 방향으로는 애초에 넘칠 상황 자체가 생기지 않는다. */
 .focus-list {
   display: flex;
+  align-items: flex-start;
   gap: var(--space-sm);
   overflow-x: auto;
   padding-bottom: 2px;
@@ -888,7 +893,7 @@
   display: flex;
   align-items: flex-start;
   gap: var(--space-sm);
-  flex: 0 0 240px;
+  flex: 0 0 264px;
   scroll-snap-align: start;
 }
 
@@ -927,11 +932,15 @@
   font-size: var(--font-size-sm);
   font-weight: 700;
   color: var(--color-dark-text);
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 .focus-row__sub {
   font-size: var(--font-size-xs);
   color: var(--color-dark-text-secondary);
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 
 /* 빈 상태 */
