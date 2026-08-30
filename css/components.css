@@ -868,13 +868,20 @@
   height: 13px;
 }
 
-/* Today Focus 항목 (다크 카드 내부) — 항목이 여러 개면 세로 나열 대신 가로 스크롤 카드로 훑어본다 */
+/* Today Focus 항목 (다크 카드 내부) — 항목이 여러 개면 세로 나열 대신 가로 스크롤 카드로 훑어본다.
+   스크롤 자체(드래그/스와이프/트랙패드)는 그대로 두고 브라우저 기본 스크롤바만 시각적으로 숨긴다. */
 .focus-list {
   display: flex;
   gap: var(--space-sm);
   overflow-x: auto;
   padding-bottom: 2px;
   scroll-snap-type: x proximity;
+  scrollbar-width: none; /* Firefox */
+  -ms-overflow-style: none; /* IE/Edge */
+}
+
+.focus-list::-webkit-scrollbar {
+  display: none; /* Chrome/Safari */
 }
 
 .focus-row {

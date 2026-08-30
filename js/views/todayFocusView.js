@@ -8,7 +8,7 @@ import { icons } from '../utils/icons.js';
 export function renderTodayFocusCard(items) {
   return `
     <section class="card card--dark">
-      <h2 class="section-title section-title--dark">Today Focus</h2>
+      <h2 class="section-title section-title--dark">신경 쓸 항목</h2>
       ${items.length === 0 ? renderEmpty() : renderList(items)}
     </section>`;
 }
