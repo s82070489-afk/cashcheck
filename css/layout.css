@@ -1,60 +1,56 @@
-/* 전체 레이아웃 — 좌측 고정 사이드바 + 우측 메인 콘텐츠(max-width 1200px), 대시보드/목록/상세 그리드.
-   기본(별도 media query 없는) 스타일은 데스크톱 기준이며, 좁은 화면에서는 각 max-width 쿼리로
-   세로 스택 / 사이드바→상단바 전환을 적용한다 (데스크톱 우선, 모바일 접근은 계속 허용). */
+/* 전체 레이아웃 — 좌측 고정 사이드바를 제거하고 상단 헤더(로고 + 텍스트 네비게이션)를 쓴다.
+   본문은 좁은 "저널" 폭이 아니라 헤더 바로 아래로 이어지는 가로형 와이드 구조
+   (--main-max-width: 1080px)를 쓴다. 모달만 예외적으로 좁게 유지한다.
+   페이지 배경은 body의 그라데이션 블롭이 담당하므로, .app-shell은 배경을 칠하지 않고
+   투명하게 두어 그 위에 비친다. */
 
 .app-shell {
   min-height: 100vh;
-  background: var(--color-bg);
-}
-
-/* 사이드바 — 스크롤과 무관하게 항상 고정 */
-.sidebar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  bottom: 0;
-  width: var(--sidebar-width);
   display: flex;
   flex-direction: column;
-  gap: var(--space-lg);
-  padding: var(--space-lg) var(--space-md);
-  background: var(--color-surface);
-  border-right: 1px solid var(--color-border);
-  overflow-y: auto;
+}
+
+/* 상단 헤더 — 로고 + 홈/프로젝트/설정 텍스트 네비게이션. 다른 카드와 동일한 글래스 스타일. */
+.top-nav {
+  width: 100%;
+  max-width: var(--main-max-width);
+  margin: var(--space-md) auto 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-lg);
+  background: var(--glass-bg);
+  border: var(--glass-border);
+  border-radius: var(--radius-card);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  position: sticky;
+  top: var(--space-md);
   z-index: 20;
 }
 
-.sidebar__brand {
-  padding: 0 var(--space-xs);
-}
-
-.sidebar__brand-name {
-  font-size: var(--font-size-xl);
+.top-nav__brand {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--font-size-lg);
   font-weight: 800;
   color: var(--color-text-primary);
 }
 
-.sidebar__nav {
+.top-nav__brand .icon {
+  width: 22px;
+  height: 22px;
+}
+
+.top-nav__links {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  gap: var(--space-md);
 }
 
-.sidebar__trust {
-  margin-top: auto;
-  padding-top: var(--space-md);
-  border-top: 1px solid var(--color-border);
-}
-
-/* 사이드바 폭만큼 메인 영역을 밀어준다 */
-.app-main {
-  margin-left: var(--sidebar-width);
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-}
-
-/* 상단바: 뒤로가기 + 타이틀 (좌측 정렬, 메인 영역과 같은 폭으로 중앙 정렬) */
+/* 상단바: 뒤로가기 + 타이틀 */
 .top-bar {
   width: 100%;
   max-width: var(--main-max-width);
@@ -77,7 +73,7 @@
 }
 
 .top-bar__back:hover {
-  background: var(--color-bg);
+  background: var(--color-surface);
 }
 
 .top-bar__title {
@@ -112,12 +108,12 @@
   justify-content: space-between;
 }
 
-/* 핵심 지표: 히어로 카드(위, 전체 폭) + 보조 카드 4개(아래, 촘촘한 그리드).
-   "카드 5개를 균일한 그리드로 나열"하는 형태를 피하고 폭 위계를 분명히 준다. */
-.metrics-hero-layout {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-sm);
+/* 헤더 바로 아래 2단 그리드 — 좌측(1.3fr) 현금 컨디션 히어로 카드, 우측(1fr) 신경 쓸 항목 카드 */
+.dashboard-hero-grid {
+  display: grid;
+  grid-template-columns: 1.3fr 1fr;
+  gap: var(--space-lg);
+  align-items: stretch;
 }
 
 .metrics-support-grid {
@@ -130,34 +126,58 @@
   min-width: 0;
 }
 
-/* 입금 일정 — 연체/이번 주/다음 주를 가로로 나열하는 타임라인 스트립 */
-.schedule-timeline {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--space-md);
-  align-items: start;
+/* 입금 일정 — 세로 리스트 대신 가로 스크롤 카드 레이아웃.
+   스크롤바도 글래스모피즘 톤(옅은 바이올렛)에 맞춰 얇은 커스텀 스타일로 바꾼다 —
+   가로 스크롤 컨테이너가 새로 생기면 이 클래스를 그대로 재사용한다. */
+.schedule-scroll {
+  display: flex;
+  align-items: stretch;
+  gap: var(--space-sm);
+  overflow-x: auto;
+  padding-bottom: var(--space-2xs);
+  scrollbar-width: thin;
+  scrollbar-color: rgba(108, 92, 231, 0.35) transparent;
 }
 
-/* 프로젝트 목록 — 카드 그리드 (한 행에 2~3개) */
+.schedule-scroll::-webkit-scrollbar {
+  height: 5px;
+}
+
+.schedule-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.schedule-scroll::-webkit-scrollbar-thumb {
+  background: rgba(108, 92, 231, 0.35);
+  border-radius: 10px;
+}
+
+.schedule-scroll::-webkit-scrollbar-thumb:hover {
+  background: rgba(108, 92, 231, 0.55);
+}
+
+/* 프로젝트 목록 — 와이드 화면에서는 카드 그리드로, 좁아지면 자동으로 줄어든다 */
 .project-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--space-sm);
 }
 
-/* 프로젝트 상세: 개요 탭 좌(폼)-우(상태 카드) 2컬럼, 넓은 화면에서는 간격을 넉넉하게 */
+/* 프로젝트 상세: 개요 탭 — 좌측 폼 카드(넓게) + 우측 상태 카드(좁게) */
 .overview-grid {
   display: grid;
   grid-template-columns: 3fr 2fr;
-  gap: var(--space-xl);
+  gap: var(--space-md);
   align-items: start;
 }
 
-/* 모달 오버레이 */
+/* 모달 오버레이 — 배경을 어둡게 누르면서 그 뒤 화면을 블러 처리해 유리 시트와 톤을 맞춘다 */
 .modal-overlay {
   position: fixed;
   inset: 0;
   background: var(--color-overlay);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   display: flex;
   align-items: flex-end;
   justify-content: center;
@@ -170,7 +190,11 @@
   max-width: var(--content-max-width);
   max-height: 88vh;
   overflow-y: auto;
-  background: var(--color-surface);
+  background: var(--glass-bg);
+  border: var(--glass-border);
+  box-shadow: var(--glass-shadow);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border-radius: var(--radius-card) var(--radius-card) 0 0;
   padding: var(--space-md);
   display: flex;
@@ -189,99 +213,39 @@
   }
 }
 
-/* ── 태블릿: 보조 지표 카드 2열로, 타임라인은 가로 스크롤 스트립으로, 프로젝트 카드 2개씩 ── */
-@media (max-width: 900px) {
+@media (max-width: 960px) {
+  .dashboard-hero-grid {
+    grid-template-columns: 1fr;
+  }
+
   .metrics-support-grid {
     grid-template-columns: repeat(2, 1fr);
-  }
-
-  .schedule-timeline {
-    grid-auto-flow: column;
-    grid-template-columns: none;
-    grid-auto-columns: minmax(240px, 1fr);
-    overflow-x: auto;
-    scroll-snap-type: x proximity;
-    padding-bottom: 4px;
-  }
-
-  .timeline-column {
-    scroll-snap-align: start;
   }
 
   .project-grid {
     grid-template-columns: repeat(2, 1fr);
   }
+
+  .overview-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
-/* ── 모바일: 사이드바를 상단 고정 바로 전환, 나머지 그리드는 1열로 스택 ── */
-@media (max-width: 720px) {
-  .sidebar {
-    position: sticky;
-    top: 0;
-    left: auto;
-    bottom: auto;
-    width: 100%;
-    height: auto;
-    flex-direction: row;
-    align-items: center;
-    gap: var(--space-md);
-    padding: var(--space-sm) var(--space-md);
-    border-right: none;
-    border-bottom: 1px solid var(--color-border);
-  }
-
-  .sidebar__brand {
-    padding: 0;
-  }
-
-  .sidebar__brand-name {
-    font-size: var(--font-size-md);
-  }
-
-  .sidebar__nav {
-    flex: 1;
-    flex-direction: row;
-    justify-content: space-around;
-  }
-
-  .sidebar__nav-item {
-    flex-direction: column;
-    gap: 2px;
-    padding: 6px var(--space-2xs);
-    font-size: var(--font-size-xs);
-    text-align: center;
-  }
-
-  /* components.css의 .trust-note{display:flex}와 동일 specificity라 로드 순서상 밀리므로,
-     .sidebar 하위로 한정해 더 구체적인 선택자로 확실히 이기도록 한다. */
-  .sidebar .trust-note {
-    display: none;
-  }
-
-  .app-main {
-    margin-left: 0;
-  }
-
+@media (max-width: 640px) {
+  .top-nav,
   .top-bar,
   .view-root {
     padding-left: var(--space-md);
     padding-right: var(--space-md);
   }
 
-  .overview-grid {
-    grid-template-columns: 1fr;
-    gap: var(--space-md);
-  }
-
-  .metrics-support-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .schedule-timeline {
-    grid-auto-columns: 82%;
-  }
-
   .project-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 380px) {
+  .metrics-support-grid {
     grid-template-columns: 1fr;
   }
 }

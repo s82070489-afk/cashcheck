@@ -1,21 +1,21 @@
-// 앱 진입점 — 초기화, 해시 기반 라우팅(화면 전환), 상단바/좌측 사이드바 렌더링을 담당한다.
+// 앱 진입점 — 초기화, 해시 기반 라우팅(화면 전환), 상단 미니멀 헤더(로고+텍스트 네비게이션) 렌더링을 담당한다.
 
 import { subscribe } from './state/store.js';
 import { renderDashboardView } from './views/dashboardView.js';
 import { renderProjectListView } from './views/projectListView.js';
 import { renderProjectDetailView } from './views/projectDetailView.js';
 import { renderSettingsView } from './views/settingsView.js';
-import { icons } from './utils/icons.js';
+import { icons, logoWalletIcon } from './utils/icons.js';
 import { escapeHtml } from './utils/sanitize.js';
 
+const topNavEl = document.getElementById('topNav');
 const topBarEl = document.getElementById('topBar');
 const viewRootEl = document.getElementById('viewRoot');
-const sidebarEl = document.getElementById('sidebar');
 
 const TABS = [
-  { key: 'dashboard', label: '홈', icon: icons.home, path: '#/dashboard' },
-  { key: 'projects', label: '프로젝트', icon: icons.folder, path: '#/projects' },
-  { key: 'settings', label: '설정', icon: icons.settings, path: '#/settings' },
+  { key: 'dashboard', label: '홈', path: '#/dashboard' },
+  { key: 'projects', label: '프로젝트', path: '#/projects' },
+  { key: 'settings', label: '설정', path: '#/settings' },
 ];
 
 const TOP_BAR_CONFIG = {
@@ -42,6 +42,25 @@ function navigate(path) {
   location.hash = path;
 }
 
+function renderTopNav(route) {
+  const activeKey = route.name === 'projectDetail' ? 'projects' : route.name;
+
+  topNavEl.innerHTML = `
+    <span class="top-nav__brand">${logoWalletIcon()}CashCheck</span>
+    <nav class="top-nav__links">
+      ${TABS.map((tab) => {
+        const isActive = tab.key === activeKey;
+        return `<button type="button" class="top-nav__link ${isActive ? 'is-active' : ''}" data-path="${tab.path}">${escapeHtml(tab.label)}</button>`;
+      }).join('')}
+    </nav>
+  `;
+
+  topNavEl.querySelectorAll('.top-nav__link').forEach((btn) => {
+    const path = btn.getAttribute('data-path');
+    btn.addEventListener('click', () => navigate(path));
+  });
+}
+
 function renderTopBar(route) {
   const config = TOP_BAR_CONFIG[route.name] ?? TOP_BAR_CONFIG.dashboard;
 
@@ -55,35 +74,6 @@ function renderTopBar(route) {
   if (config.showBack) {
     document.getElementById('topBarBack').addEventListener('click', () => navigate('#/projects'));
   }
-}
-
-function renderSidebar(route) {
-  const activeKey = route.name === 'projectDetail' ? 'projects' : route.name;
-
-  sidebarEl.innerHTML = `
-    <div class="sidebar__brand">
-      <span class="sidebar__brand-name">CashCheck</span>
-    </div>
-    <nav class="sidebar__nav">
-      ${TABS.map((tab) => {
-        const isActive = tab.key === activeKey;
-        return `
-          <button type="button" class="sidebar__nav-item ${isActive ? 'is-active' : ''}" data-path="${tab.path}">
-            <span class="sidebar__nav-icon">${tab.icon()}</span>
-            <span class="sidebar__nav-label">${escapeHtml(tab.label)}</span>
-          </button>`;
-      }).join('')}
-    </nav>
-    <div class="sidebar__trust trust-note">
-      <span class="trust-note__icon">${icons.lock()}</span>
-      <p class="trust-note__text">이 앱은 별도 가입이나 서버 없이, 이 브라우저에만 데이터를 저장합니다.</p>
-    </div>
-  `;
-
-  sidebarEl.querySelectorAll('.sidebar__nav-item').forEach((btn) => {
-    const path = btn.getAttribute('data-path');
-    btn.addEventListener('click', () => navigate(path));
-  });
 }
 
 function renderView(route) {
@@ -101,8 +91,8 @@ function renderView(route) {
 
 function renderAll() {
   const route = parseRoute();
+  renderTopNav(route);
   renderTopBar(route);
-  renderSidebar(route);
   renderView(route);
 }
 

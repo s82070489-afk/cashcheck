@@ -22,4 +22,21 @@ export const icons = {
   message: svg('<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>'),
   copy: svg('<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'),
   search: svg('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>'),
+  walletCheck: svg('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 6V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v1"/><path d="M9 13l2 2 4-4"/>'),
+  trendingUp: svg('<path d="M22 7l-8.5 8.5-5-5L2 17"/><path d="M16 7h6v6"/>'),
 };
+
+// 로고 옆에 쓰는 지갑/체크 아이콘 전용 — 그라데이션 stroke를 쓰려면 SVG 자체에 <linearGradient>를
+// 정의해야 하므로(단독 함수), currentColor를 쓰는 위 icons 모음과 분리했다. 헤더에 한 번만
+// 렌더링되므로 gradient id 중복 걱정 없이 고정 id를 쓴다.
+export function logoWalletIcon(className = '') {
+  return `<svg class="icon ${className}" viewBox="0 0 24 24" fill="none" stroke="url(#logoWalletGradient)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+    <defs>
+      <linearGradient id="logoWalletGradient" x1="0" y1="0" x2="24" y2="24" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#6C5CE7"/>
+        <stop offset="1" stop-color="#4B3FCB"/>
+      </linearGradient>
+    </defs>
+    <rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 6V5a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v1"/><path d="M9 13l2 2 4-4"/>
+  </svg>`;
+}

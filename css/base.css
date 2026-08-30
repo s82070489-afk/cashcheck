@@ -2,40 +2,58 @@
    색상·radius·spacing 값은 항상 이 파일의 CSS 변수를 참조한다 (하드코딩 금지). */
 
 :root {
-  /* 색상 팔레트 — 아주 옅은 웜그레이 배경 + 오렌지 포인트 컬러 (CXIO와 구분되는 정체성) */
-  --color-bg: #FAFAF9;
+  /* 텍스트 — 딥 인디고 계열 */
+  --color-text-primary: #241F42;
+  --color-text-secondary: rgba(36, 31, 66, 0.6);
+
   --color-surface: #FFFFFF;
-  --color-border: #E7E5E2;
-  --color-text-primary: #1A1A1A;
-  --color-text-secondary: #757168;
+  /* 카드 내부의 얕은 트랙/호버/비활성 배경 등 "옅은 중립 채움색"으로 쓰는 톤
+     (페이지 배경 자체는 더 이상 단색이 아니라 아래 --page-gradient 그라데이션이다). */
+  --color-bg: #F1EFFC;
+  /* 유리 카드 내부에서 쓰는 얇은 구분선(리스트 아이템, 탭 밑줄 등) */
+  --color-border: rgba(36, 31, 66, 0.12);
 
-  /* 브랜드 포인트 컬러 — CTA·강조 요소에만 집중적으로 사용 (배경/카드 전체에는 쓰지 않음) */
-  --color-primary: #FF6B1A;
-  --color-primary-soft: #FFEDE0;
-  --color-primary-dark: #E55A0F;
+  /* 브랜드 그라데이션 — 바이올렛 계열. 단색이 필요한 곳(아이콘 stroke, 링크 텍스트, 포커스 링)은
+     --color-primary를, 채움이 필요한 곳(버튼·배지·히어로 텍스트)은 --gradient-brand*를 쓴다. */
+  --color-primary: #6C5CE7;
+  --color-primary-dark: #4B3FCB;
+  --color-primary-soft: rgba(108, 92, 231, 0.12);
+  --gradient-brand: linear-gradient(135deg, #6C5CE7, #4B3FCB);
+  --gradient-brand-text: linear-gradient(90deg, #4B3FCB, #6C5CE7);
 
-  --color-success: #1E9E5A;
-  --color-success-soft: #E4F5EA;
-  --color-danger: #E5484D;
-  --color-danger-soft: #FCE9E9;
-  --color-warning: #E08A2E;
-  --color-warning-soft: #FCEFDD;
+  --color-success: #12B886;
+  --color-success-soft: rgba(18, 184, 134, 0.12);
 
-  /* 프로젝트 중요도("중요") 전용 노란색 — 경고성 warning(주황)이나 브랜드 오렌지와 겹치지 않는 톤 */
-  --color-important: #CA8A04;
-  --color-important-soft: #FEF9C3;
+  --color-danger: #F0506E;
+  --color-danger-soft: rgba(240, 80, 110, 0.12);
 
-  --color-dark-surface: #23262F;
-  --color-dark-text: #FFFFFF;
-  --color-dark-text-secondary: #B4B7C2;
+  /* 별도의 warning/important 색상은 두지 않고 브랜드 바이올렛으로 통일한다
+     (연체=로즈레드 하나로, 그 외 "주의/중요" 톤은 전부 바이올렛으로 수렴). */
+  --color-warning: var(--color-primary);
+  --color-warning-soft: var(--color-primary-soft);
 
-  --color-overlay: rgba(0, 0, 0, 0.45);
+  --color-important: var(--color-primary);
+  --color-important-soft: var(--color-primary-soft);
 
-  /* radius / shadow */
-  --radius-card: 14px;
+  /* 페이지 배경 — 그라데이션 블롭 조합, 스크롤해도 고정 */
+  --page-gradient:
+    radial-gradient(circle at 12% 8%, #C9BFFF 0%, transparent 45%),
+    radial-gradient(circle at 90% 0%, #A7E8D6 0%, transparent 40%),
+    radial-gradient(circle at 80% 90%, #FFC9D6 0%, transparent 40%),
+    linear-gradient(160deg, #EDEBFB 0%, #E4E0FA 45%, #DCE8F5 100%);
+
+  /* 글래스모피즘 카드 — 헤더/히어로/신경쓸항목/입금일정 카드 등 모든 카드에 공통 적용 */
+  --glass-bg: rgba(255, 255, 255, 0.55);
+  --glass-border: 1px solid rgba(255, 255, 255, 0.7);
+  --glass-blur: blur(20px);
+  --glass-shadow: 0 12px 40px rgba(76, 63, 197, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.6);
+
+  --color-overlay: rgba(36, 31, 66, 0.25);
+
+  /* radius */
+  --radius-card: 22px;
   --radius-button: 12px;
   --radius-pill: 999px;
-  --shadow-card: 0 1px 3px rgba(0, 0, 0, 0.05);
 
   /* spacing 스케일 */
   --space-2xs: 4px;
@@ -45,10 +63,10 @@
   --space-lg: 24px;
   --space-xl: 32px;
 
-  /* 레이아웃 치수 */
+  /* 레이아웃 치수 — 좌측 사이드바는 제거하고, 헤더 아래로 이어지는 가로형 와이드 구조.
+     모달만 예외적으로 좁게 유지. */
   --content-max-width: 480px; /* 모달 시트 폭 */
-  --sidebar-width: 220px;
-  --main-max-width: 1200px;
+  --main-max-width: 1080px; /* 본문 폭 (와이드 대시보드) */
   --top-bar-height: 56px;
 
   /* 폰트 크기 */
@@ -75,7 +93,8 @@ body {
 }
 
 body {
-  background: var(--color-bg);
+  background: var(--page-gradient);
+  background-attachment: fixed;
   color: var(--color-text-primary);
   font-family: var(--font-family);
   font-size: var(--font-size-md);
