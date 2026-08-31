@@ -25,50 +25,58 @@ const METRICS = [
     key: 'revenue',
     label: '수익 추이',
     chartType: 'line',
+    positiveDirection: 'up',
     getSeries: getMonthlyRevenueSeries,
     formatValue: (v) => formatCurrency(v),
-    formatChange: (current, previous) => formatPercentChange(current, previous),
+    formatChange: (current, previous, positiveDirection) => formatPercentChange(current, previous, positiveDirection),
   },
   {
     key: 'newCustomers',
     label: '신규 고객',
     chartType: 'bar',
+    positiveDirection: 'up',
     getSeries: getMonthlyNewCustomerSeries,
     formatValue: (v) => `${v}명`,
-    formatChange: (current, previous) => formatDeltaChange(current, previous, '명'),
+    formatChange: (current, previous, positiveDirection) => formatDeltaChange(current, previous, '명', positiveDirection),
   },
   {
     key: 'overdueCount',
     label: '연체 건수',
     chartType: 'bar',
+    // 연체 건수는 늘어나는 게 나쁜 신호라, 값이 작아지는 쪽(down)이 "좋은 신호"다.
+    positiveDirection: 'down',
     getSeries: getMonthlyOverdueSeries,
     formatValue: (v) => `${v}건`,
-    formatChange: (current, previous) => formatDeltaChange(current, previous, '건'),
+    formatChange: (current, previous, positiveDirection) => formatDeltaChange(current, previous, '건', positiveDirection),
   },
   {
     key: 'outstanding',
     label: '미수금 총액 추이',
     chartType: 'line',
+    // 미수금도 마찬가지로 줄어드는 쪽이 좋은 신호다.
+    positiveDirection: 'down',
     getSeries: getMonthlyOutstandingSeries,
     formatValue: (v) => formatCurrency(v),
-    formatChange: (current, previous) => formatPercentChange(current, previous),
+    formatChange: (current, previous, positiveDirection) => formatPercentChange(current, previous, positiveDirection),
   },
   {
     key: 'completionRate',
     label: '결제 완료율',
     chartType: 'line',
     yMax: 100,
+    positiveDirection: 'up',
     getSeries: getMonthlyCompletionRateSeries,
     formatValue: (v) => `${v}%`,
-    formatChange: (current, previous) => formatDeltaChange(current, previous, '%p'),
+    formatChange: (current, previous, positiveDirection) => formatDeltaChange(current, previous, '%p', positiveDirection),
   },
   {
     key: 'avgContractAmount',
     label: '평균 계약 단가 추이',
     chartType: 'line',
+    positiveDirection: 'up',
     getSeries: getMonthlyAvgContractAmountSeries,
     formatValue: (v) => formatCurrency(v),
-    formatChange: (current, previous) => formatPercentChange(current, previous),
+    formatChange: (current, previous, positiveDirection) => formatPercentChange(current, previous, positiveDirection),
   },
 ];
 
@@ -127,25 +135,33 @@ const DONUTS = [
   },
 ];
 
-// 요청 사양: 증가는 초록(up), 감소는 빨강(down) — 지표의 의미(연체 건수는 늘면 안 좋다는 것)와
-// 무관하게 증감 방향으로만 색을 정한다. current/previous 중 하나라도 null이면(데이터 없음) 표시하지 않는다.
-function formatPercentChange(current, previous) {
+// 화살표 방향(실제 증감 그대로: 늘었으면 'up', 줄었으면 'down')과 그 지표의 positiveDirection
+// ("커질수록 좋은 지표"면 'up', "작아질수록 좋은 지표"면 'down')을 비교해 색상 톤을 정하는 공용
+// 함수. 화살표 자체는 항상 실제 증감을 그대로 나타내고, 색상(초록/빨강)만 이 로직을 따른다 —
+// 예: 연체 건수(positiveDirection: 'down')가 늘면(arrowDirection: 'up') "안 좋은 소식"이므로 빨강.
+function resolveChangeTone(arrowDirection, positiveDirection) {
+  return arrowDirection === positiveDirection ? 'up' : 'down';
+}
+
+function formatPercentChange(current, previous, positiveDirection) {
   if (current === null || previous === null || previous === 0) return null;
   const percent = Math.round(((current - previous) / previous) * 100);
   if (percent === 0) return { text: '전월과 동일', tone: null };
+  const arrowDirection = percent > 0 ? 'up' : 'down';
   return {
     text: `${percent > 0 ? '▲' : '▼'} 전월 대비 ${Math.abs(percent)}%`,
-    tone: percent > 0 ? 'up' : 'down',
+    tone: resolveChangeTone(arrowDirection, positiveDirection),
   };
 }
 
-function formatDeltaChange(current, previous, suffix) {
+function formatDeltaChange(current, previous, suffix, positiveDirection) {
   if (current === null || previous === null) return null;
   const delta = current - previous;
   if (delta === 0) return { text: '전월과 동일', tone: null };
+  const arrowDirection = delta > 0 ? 'up' : 'down';
   return {
     text: `${delta > 0 ? '▲' : '▼'} 전월 대비 ${Math.abs(delta)}${suffix}`,
-    tone: delta > 0 ? 'up' : 'down',
+    tone: resolveChangeTone(arrowDirection, positiveDirection),
   };
 }
 
@@ -206,7 +222,7 @@ function renderSummaryGrid() {
   grid.innerHTML = METRICS.map((metric) => {
     const { values } = metric.getSeries(state);
     const { current, previous } = pickCurrentAndPrevious(values);
-    const change = current === null ? null : metric.formatChange(current, previous);
+    const change = current === null ? null : metric.formatChange(current, previous, metric.positiveDirection);
     const valueText = current === null ? '—' : metric.formatValue(current);
 
     return `
@@ -236,7 +252,7 @@ function renderActiveMetric() {
   document.getElementById('graphDetailLabel').textContent = metric.label;
   document.getElementById('graphCurrentValue').textContent = current === null ? '—' : metric.formatValue(current);
 
-  const change = current === null ? null : metric.formatChange(current, previous);
+  const change = current === null ? null : metric.formatChange(current, previous, metric.positiveDirection);
   const changeEl = document.getElementById('graphChange');
   changeEl.textContent = change ? change.text : '';
   changeEl.className = `trend-change ${change?.tone ? `trend-change--${change.tone}` : ''}`;
