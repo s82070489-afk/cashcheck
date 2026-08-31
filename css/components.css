@@ -678,15 +678,7 @@
   color: var(--color-text-secondary);
 }
 
-/* 최근 6개월 현금흐름 추이 카드 — 헤더(타이틀 + 전월 대비 증감) + 바 차트(인라인 SVG) */
-.cashflow-card__header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: var(--space-sm);
-}
-
-/* 전월 대비 증감 표시 — 현금흐름 카드와 그래프 페이지가 공유하는 범용 클래스 */
+/* 전월 대비 증감 표시 — 그래프 페이지의 요약 카드/상세 차트가 공유하는 범용 클래스 */
 .trend-change {
   font-size: var(--font-size-sm);
   font-weight: 700;
@@ -701,26 +693,50 @@
   color: var(--color-danger);
 }
 
-.cashflow-chart {
-  display: block;
-  width: 100%;
-  height: auto;
+/* 그래프 페이지 — 요약 카드 그리드(클릭해서 지표 선택) + 선택된 지표의 상세 차트 + 프로젝트
+   상태 분포 도넛(별도 섹션). 카드 사이 세로 간격은 이 wrap이 담당한다. */
+.graph-page-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-lg);
 }
 
-.cashflow-chart__value {
-  font-family: var(--font-family);
-  font-size: 11px;
-  font-weight: 700;
-  fill: var(--color-text-secondary);
+.graph-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-sm);
 }
 
-.cashflow-chart__label {
-  font-family: var(--font-family);
-  font-size: 12px;
-  fill: var(--color-text-secondary);
+/* 요약 카드 — .card(글래스)를 그대로 쓰되 패딩을 줄여 컴팩트한 KPI 타일로 만든다.
+   선택된 지표는 브랜드 컬러 테두리로 강조한다. */
+.graph-summary-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: var(--space-sm) var(--space-md);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
-/* 그래프 페이지 — 지표 전환 탭 + 현재 값/증감 + Chart.js 캔버스 */
+.graph-summary-tile.is-active {
+  border-color: var(--color-primary);
+  box-shadow: var(--glass-shadow), 0 0 0 2px rgba(108, 92, 231, 0.25);
+}
+
+.graph-summary-tile__label {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-secondary);
+}
+
+.graph-summary-tile__value {
+  font-size: var(--font-size-xl);
+  font-weight: 800;
+  color: var(--color-text-primary);
+}
+
+/* 선택된 지표의 상세 차트 카드 */
 .graph-page {
   display: flex;
   flex-direction: column;
@@ -739,6 +755,80 @@
 .graph-page__canvas-wrap {
   position: relative;
   height: 340px;
+}
+
+/* 프로젝트 상태 분포 / 결제 상태 분포 — 시계열이 아닌 별도 섹션, 도넛 카드 2개를 나란히 배치.
+   그리드 기본 정렬(align-items: stretch)이 두 카드의 높이를 자동으로 맞춰준다. */
+.graph-donut-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-sm);
+}
+
+.graph-donut-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.graph-donut-card__body {
+  display: flex;
+  align-items: center;
+  gap: var(--space-lg);
+}
+
+.graph-donut-card__canvas-wrap {
+  position: relative;
+  flex-shrink: 0;
+  width: 180px;
+  height: 180px;
+}
+
+.graph-donut-card__legend {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  flex: 1;
+  min-width: 0;
+}
+
+.graph-donut-card__legend-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  font-size: var(--font-size-sm);
+}
+
+.graph-donut-card__legend-dot {
+  flex-shrink: 0;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.graph-donut-card__legend-label {
+  flex: 1;
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.graph-donut-card__legend-count {
+  color: var(--color-text-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+  .graph-summary-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .graph-donut-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .graph-donut-card__body {
+    flex-direction: column;
+  }
 }
 
 /* 보조 지표 카드 — 히어로보다 뚜렷하게 작게 */

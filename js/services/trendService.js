@@ -50,3 +50,78 @@ export function getMonthlyOverdueSeries(state, monthsCount = 6, referenceDate = 
   );
   return { labels: months.map((m) => m.label), values };
 }
+
+// 미수금 총액 추이: isPaid가 false인 회차의 amount 합을, 그 회차의 예정월(dueDate) 기준으로
+// 버킷팅한다 — "그 달에 결제 예정이었는데 아직 안 걷힌 금액의 누적" 스냅샷.
+export function getMonthlyOutstandingSeries(state, monthsCount = 6, referenceDate = new Date()) {
+  const months = buildMonthBuckets(monthsCount, referenceDate);
+  const values = months.map(({ year, month }) =>
+    state.payments
+      .filter((p) => {
+        if (p.isPaid) return false;
+        if (!p.dueDate) return false;
+        const due = parseDateString(p.dueDate);
+        return due.getFullYear() === year && due.getMonth() === month;
+      })
+      .reduce((sum, p) => sum + p.amount, 0)
+  );
+  return { labels: months.map((m) => m.label), values };
+}
+
+// 결제 완료율: 그 달이 dueDate인 전체 회차 대비 isPaid인 비율(%). 그 달에 예정된 회차가
+// 하나도 없으면(분모 0) 0%로 두지 않고 null을 반환한다 — "완료율 0%"와 "데이터 없음"은
+// 다른 의미이고, 그래프 페이지 쪽에서 null은 점을 찍지 않고 건너뛴다.
+export function getMonthlyCompletionRateSeries(state, monthsCount = 6, referenceDate = new Date()) {
+  const months = buildMonthBuckets(monthsCount, referenceDate);
+  const values = months.map(({ year, month }) => {
+    const duePayments = state.payments.filter((p) => {
+      if (!p.dueDate) return false;
+      const due = parseDateString(p.dueDate);
+      return due.getFullYear() === year && due.getMonth() === month;
+    });
+    if (duePayments.length === 0) return null;
+    const paidCount = duePayments.filter((p) => p.isPaid).length;
+    return Math.round((paidCount / duePayments.length) * 100);
+  });
+  return { labels: months.map((m) => m.label), values };
+}
+
+// 평균 계약 단가 추이: startDate가 그 달인 프로젝트들의 contractAmount 평균. contractAmount가
+// 없는(null/undefined) 프로젝트는 평균에서 제외한다. 그 달에 시작한(금액이 있는) 프로젝트가
+// 하나도 없으면 완료율과 같은 원칙으로 null을 반환해 거짓 ₩0 지점이 찍히지 않게 한다.
+export function getMonthlyAvgContractAmountSeries(state, monthsCount = 6, referenceDate = new Date()) {
+  const months = buildMonthBuckets(monthsCount, referenceDate);
+  const values = months.map(({ year, month }) => {
+    const startedWithAmount = state.projects.filter((p) => {
+      if (!p.startDate) return false;
+      if (p.contractAmount == null || !Number.isFinite(Number(p.contractAmount))) return false;
+      const start = parseDateString(p.startDate);
+      return start.getFullYear() === year && start.getMonth() === month;
+    });
+    if (startedWithAmount.length === 0) return null;
+    const total = startedWithAmount.reduce((sum, p) => sum + Number(p.contractAmount), 0);
+    return Math.round(total / startedWithAmount.length);
+  });
+  return { labels: months.map((m) => m.label), values };
+}
+
+// 프로젝트 상태 분포: 시계열이 아니라 "지금" 기준 스냅샷 1개 — status별 프로젝트 개수.
+export function getProjectStatusDistribution(state) {
+  const counts = { negotiation: 0, inProgress: 0, completed: 0 };
+  state.projects.forEach((p) => {
+    if (counts[p.status] !== undefined) counts[p.status] += 1;
+  });
+  return counts;
+}
+
+// 결제 상태 분포: 시계열이 아니라 "지금" 기준 스냅샷 1개 — models/payment.js의 getPaymentStatus()를
+// 그대로 재사용해 회차별 상태(scheduled/paid/overdue/refunded)를 판정하고 개수만 센다.
+// 별도의 연체·완료 판정 로직을 새로 만들지 않는다 — dueDate 비교 등은 전부 getPaymentStatus에 위임.
+export function getPaymentStatusDistribution(state, todayDateString = getTodayDateString()) {
+  const counts = { scheduled: 0, paid: 0, overdue: 0, refunded: 0 };
+  state.payments.forEach((p) => {
+    const status = getPaymentStatus(p, todayDateString);
+    if (counts[status] !== undefined) counts[status] += 1;
+  });
+  return counts;
+}
