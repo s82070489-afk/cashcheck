@@ -23,11 +23,11 @@ export function renderCashFlowChartCard(trend) {
 
 function renderChangeIndicator(changePercent) {
   if (changePercent === null) return '';
-  if (changePercent === 0) return `<span class="cashflow-card__change">변동 없음</span>`;
+  if (changePercent === 0) return `<span class="trend-change">변동 없음</span>`;
   const isUp = changePercent > 0;
   const tone = isUp ? 'up' : 'down';
   const arrow = isUp ? '▲' : '▼';
-  return `<span class="cashflow-card__change cashflow-card__change--${tone}">${arrow} 전월 대비 ${Math.abs(changePercent)}%</span>`;
+  return `<span class="trend-change trend-change--${tone}">${arrow} 전월 대비 ${Math.abs(changePercent)}%</span>`;
 }
 
 function renderEmptyState() {

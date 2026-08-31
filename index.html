@@ -13,6 +13,10 @@
   <link rel="stylesheet" href="./css/base.css" />
   <link rel="stylesheet" href="./css/layout.css" />
   <link rel="stylesheet" href="./css/components.css" />
+  <!-- 그래프 페이지 차트 렌더링용. 순수 UMD 스크립트라 번들러 없이도 쓸 수 있어(recharts와 달리
+       React를 요구하지 않음) 이 프로젝트의 빌드 도구 없는 구조에 맞는다. 네트워크가 없으면
+       그래프 페이지에서만 안내 문구로 대체되고, 나머지 화면은 그대로 동작한다. -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
 </head>
 <body>
   <div id="app" class="app-shell">

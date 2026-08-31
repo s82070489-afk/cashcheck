@@ -6,6 +6,7 @@ import { renderProjectListView } from './views/projectListView.js';
 import { renderProjectDetailView } from './views/projectDetailView.js';
 import { renderCustomerListView } from './views/customerListView.js';
 import { renderCustomerDetailView } from './views/customerDetailView.js';
+import { renderGraphView } from './views/graphView.js';
 import { renderSettingsView } from './views/settingsView.js';
 import { icons, logoWalletIcon } from './utils/icons.js';
 import { escapeHtml } from './utils/sanitize.js';
@@ -18,6 +19,7 @@ const TABS = [
   { key: 'dashboard', label: '홈', path: '#/dashboard' },
   { key: 'projects', label: '프로젝트', path: '#/projects' },
   { key: 'customers', label: '고객', path: '#/customers' },
+  { key: 'graph', label: '그래프', path: '#/graph' },
   { key: 'settings', label: '설정', path: '#/settings' },
 ];
 
@@ -30,6 +32,7 @@ const TOP_BAR_CONFIG = {
   projectDetail: { title: '프로젝트 상세', showBack: true, backPath: '#/projects' },
   customers: { title: '고객', showBack: false },
   customerDetail: { title: '고객 상세', showBack: true, backPath: '#/customers' },
+  graph: { title: '그래프', showBack: false },
   settings: { title: '설정', showBack: false },
 };
 
@@ -46,6 +49,7 @@ function parseRoute() {
     return { name: 'customerDetail', customerId: segments[1] };
   }
   if (segments[0] === 'customers') return { name: 'customers' };
+  if (segments[0] === 'graph') return { name: 'graph' };
   if (segments[0] === 'settings') return { name: 'settings' };
   return { name: 'dashboard' };
 }
@@ -98,6 +102,8 @@ function renderView(route) {
     renderCustomerListView(viewRootEl, { navigate });
   } else if (route.name === 'customerDetail') {
     renderCustomerDetailView(viewRootEl, { customerId: route.customerId, navigate });
+  } else if (route.name === 'graph') {
+    renderGraphView(viewRootEl);
   } else if (route.name === 'settings') {
     renderSettingsView(viewRootEl, { navigate });
   } else {

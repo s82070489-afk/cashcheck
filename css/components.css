@@ -285,8 +285,10 @@
   background: var(--color-bg);
 }
 
-/* 상단 텍스트 네비게이션 링크 */
+/* 상단 텍스트 네비게이션 링크 — 줄바꿈되지 않고(부모의 가로 스크롤로 넘어감) 항상 한 줄로 유지 */
 .top-nav__link {
+  flex-shrink: 0;
+  white-space: nowrap;
   font-size: var(--font-size-sm);
   font-weight: 600;
   color: var(--color-text-secondary);
@@ -684,17 +686,18 @@
   margin-bottom: var(--space-sm);
 }
 
-.cashflow-card__change {
+/* 전월 대비 증감 표시 — 현금흐름 카드와 그래프 페이지가 공유하는 범용 클래스 */
+.trend-change {
   font-size: var(--font-size-sm);
   font-weight: 700;
   color: var(--color-text-secondary);
 }
 
-.cashflow-card__change--up {
+.trend-change--up {
   color: var(--color-success);
 }
 
-.cashflow-card__change--down {
+.trend-change--down {
   color: var(--color-danger);
 }
 
@@ -715,6 +718,27 @@
   font-family: var(--font-family);
   font-size: 12px;
   fill: var(--color-text-secondary);
+}
+
+/* 그래프 페이지 — 지표 전환 탭 + 현재 값/증감 + Chart.js 캔버스 */
+.graph-page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.graph-page__summary {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-sm);
+  flex-wrap: wrap;
+}
+
+/* Chart.js는 responsive:true일 때 이 컨테이너의 크기를 측정해 canvas 크기를 스스로 맞추므로
+   (표준 Chart.js 연동 방식) 여기서 canvas 자체에 별도 width/height를 강제하지 않는다. */
+.graph-page__canvas-wrap {
+  position: relative;
+  height: 340px;
 }
 
 /* 보조 지표 카드 — 히어로보다 뚜렷하게 작게 */

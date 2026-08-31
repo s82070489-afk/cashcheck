@@ -32,6 +32,8 @@
 }
 
 .top-nav__brand {
+  flex-shrink: 0;
+  white-space: nowrap;
   display: flex;
   align-items: center;
   gap: 6px;
@@ -45,9 +47,30 @@
   height: 22px;
 }
 
+/* 탭이 늘어나 좁은 화면에서 폭을 넘기면(개별 버튼 텍스트가 줄바꿈되는 대신) 이 줄만 가로
+   스크롤되게 한다 — 탭 개수가 앞으로 더 늘어나도 깨지지 않는 방식.
+   min-width:0이 없으면 flex 자식은 기본적으로 내용 크기 밑으로 줄어들지 못해(min-width:auto)
+   overflow-x:auto가 아예 발동하지 않고 부모(.top-nav)가 대신 넘쳐버린다. */
 .top-nav__links {
   display: flex;
-  gap: var(--space-md);
+  gap: var(--space-sm);
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(108, 92, 231, 0.35) transparent;
+}
+
+.top-nav__links::-webkit-scrollbar {
+  height: 4px;
+}
+
+.top-nav__links::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.top-nav__links::-webkit-scrollbar-thumb {
+  background: rgba(108, 92, 231, 0.35);
+  border-radius: 10px;
 }
 
 /* 상단바: 뒤로가기 + 타이틀 */
