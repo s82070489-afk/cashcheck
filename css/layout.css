@@ -50,27 +50,13 @@
 /* 탭이 늘어나 좁은 화면에서 폭을 넘기면(개별 버튼 텍스트가 줄바꿈되는 대신) 이 줄만 가로
    스크롤되게 한다 — 탭 개수가 앞으로 더 늘어나도 깨지지 않는 방식.
    min-width:0이 없으면 flex 자식은 기본적으로 내용 크기 밑으로 줄어들지 못해(min-width:auto)
-   overflow-x:auto가 아예 발동하지 않고 부모(.top-nav)가 대신 넘쳐버린다. */
+   overflow-x:auto가 아예 발동하지 않고 부모(.top-nav)가 대신 넘쳐버린다.
+   스크롤바 스타일은 base.css의 전역 규칙(*)을 그대로 물려받는다. */
 .top-nav__links {
   display: flex;
   gap: var(--space-sm);
   min-width: 0;
   overflow-x: auto;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(108, 92, 231, 0.35) transparent;
-}
-
-.top-nav__links::-webkit-scrollbar {
-  height: 4px;
-}
-
-.top-nav__links::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.top-nav__links::-webkit-scrollbar-thumb {
-  background: rgba(108, 92, 231, 0.35);
-  border-radius: 10px;
 }
 
 /* 상단바: 뒤로가기 + 타이틀 */
@@ -150,33 +136,13 @@
 }
 
 /* 입금 일정 — 세로 리스트 대신 가로 스크롤 카드 레이아웃.
-   스크롤바도 글래스모피즘 톤(옅은 바이올렛)에 맞춰 얇은 커스텀 스타일로 바꾼다 —
-   가로 스크롤 컨테이너가 새로 생기면 이 클래스를 그대로 재사용한다. */
+   스크롤바 스타일은 base.css의 전역 규칙(*)을 그대로 물려받는다. */
 .schedule-scroll {
   display: flex;
   align-items: stretch;
   gap: var(--space-sm);
   overflow-x: auto;
   padding-bottom: var(--space-2xs);
-  scrollbar-width: thin;
-  scrollbar-color: rgba(108, 92, 231, 0.35) transparent;
-}
-
-.schedule-scroll::-webkit-scrollbar {
-  height: 5px;
-}
-
-.schedule-scroll::-webkit-scrollbar-track {
-  background: transparent;
-}
-
-.schedule-scroll::-webkit-scrollbar-thumb {
-  background: rgba(108, 92, 231, 0.35);
-  border-radius: 10px;
-}
-
-.schedule-scroll::-webkit-scrollbar-thumb:hover {
-  background: rgba(108, 92, 231, 0.55);
 }
 
 /* 프로젝트 목록 — 와이드 화면에서는 카드 그리드로, 좁아지면 자동으로 줄어든다 */
